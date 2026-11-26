@@ -33,13 +33,15 @@ The "API" is Supabase:
 | `audit_log` table | Shared | Audit log UI (Owner) | FR-17. Written by triggers only; Owner read-only; append-only |
 | `import_batch(kind, rows)` | Member 3 | Imports UI | Validates every row, then commits the valid rows in one transaction |
 | `public_catalog` view (`GET /rest/v1/public_catalog`) | Member 1 | Public catalog page (no login) | Approved product fields + availability label; readable by `anon` with the publishable key only |
-| report RPCs (`sales_summary`, `trend_series`, ...) | Member 3 | Reports, trends, dashboard | Owner-only aggregates |
+| `sales_report(p_from, p_to, p_grain)` | Member 2 with Member 3 | Reports, trends | FR-11. Owner-only peso totals for a date range by day, week or month (see Dashboard below). Further report RPCs (`trend_series`, ...) stay Owner-only |
 
 ### Dashboard (FR-11, Member 3)
 
 The dashboard calls these once the sample-data switch is off (`frontend/src/features/dashboard/dashboardApi.js`). They depend on the products, stock and sales tables from #1–#3.
 
-- `dashboard_summary(p_days int, p_chart_days int) returns jsonb` (Owner; a reduced version for Staff once roles exist). `p_days = 0` means all time. Voided sales never count. Returns:
+Who sees what (decided 26 Nov 2026, blocker B2): peso totals are Owner-only in the database, not only in the browser. Staff still read individual sales and sale lines, because the Sales list and the customer and reseller sales histories (FR-7, FR-8) need them.
+
+- `dashboard_summary(p_days int, p_chart_days int) returns jsonb` (**Owner only**; Staff get error `42501` with the hint "Only the Owner can see sales totals."). `p_days = 0` means all time. Voided sales never count. Returns:
 
   ```json
   {
@@ -52,6 +54,29 @@ The dashboard calls these once the sample-data switch is off (`frontend/src/feat
   ```
 
   `daily` lists only days with sales, in PHT, for the last `p_chart_days` days; the app fills the empty days. Money is `numeric(12,2)` returned as strings.
+- `staff_dashboard_summary(p_days int, p_chart_days int) returns jsonb` (Owner and Staff). Same periods and rules as `dashboard_summary`, but counts and units only: no revenue, average sale or top buyers. The Staff dashboard view calls this one. Returns:
+
+  ```json
+  {
+    "summary":      { "sales_count": 3, "units": 18 },
+    "by_channel":   [{ "channel": "walk_in", "sales_count": 1 }],
+    "daily":        [{ "day": "2026-10-14", "sales_count": 1, "units": 2 }],
+    "top_products": [{ "product_id": 4, "sku": "SJ-000104", "name": "Citrus Bloom Body Mist", "units": 12 }]
+  }
+  ```
+- `sales_report(p_from date, p_to date, p_grain text default 'day') returns jsonb` (**Owner only**). Completed sales from `p_from` to `p_to` inclusive, in PHT, grouped by `day`, `week` (weeks start on Monday) or `month`. Periods with no sales are left out. The first week or month can start before `p_from`, but it only counts sales inside the range. Errors: `42501` for Staff, `invalid range` when `p_from > p_to`, `invalid grain` for anything other than day, week or month. Returns:
+
+  ```json
+  {
+    "from": "2026-11-01", "to": "2026-11-30", "grain": "week",
+    "totals":     { "revenue": "9150.00", "sales_count": 3, "units": 18, "average_sale": "3050.00" },
+    "periods":    [{ "period_start": "2026-10-26", "revenue": "850.00", "sales_count": 1, "units": 2 }],
+    "by_channel": [{ "channel": "walk_in", "revenue": "850.00", "sales_count": 1 }],
+    "by_product": [{ "product_id": 4, "sku": "SJ-000104", "name": "Citrus Bloom Body Mist", "units": 12, "revenue": "3500.00" }]
+  }
+  ```
+
+  `by_product` lists every product sold in the range, highest revenue first, so a CSV export can use it directly.
 - `low_stock` view: `id, sku, name, on_hand, reorder_level` for active products with `on_hand <= reorder_level` (FR-6). Readable by Owner and Staff.
 
 Detailed payload schemas are added here in the pull request that implements each function. The OpenAPI 3 document required by NFR-12 is generated from this file at the end of the project.
