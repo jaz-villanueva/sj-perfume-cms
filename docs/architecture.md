@@ -13,7 +13,7 @@ Supabase (Singapore region)
   ├─ PostgREST ....... tables and views behind row-level security; RPC functions for multi-row writes
   ├─ Postgres ........ stock ledger, sales, audit triggers, report views, forecast tables
   ├─ Storage ......... product photos (private bucket, signed URLs)
-  └─ Edge Functions .. admin-users (service role), login (lockout), health
+  └─ Edge Functions .. admin-users (service role), health  (sign-in limits: Supabase Auth rate limit)
 GitHub Actions
   ├─ ci.yml .......... lint, unit tests, build, pgTAP, pytest
   ├─ forecast ........ nightly 03:00 PHT: Python/statsmodels → forecast tables      (planned)

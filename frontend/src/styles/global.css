@@ -351,6 +351,14 @@ textarea {
   font-size: 0.9rem;
 }
 
+.login-notice {
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-left: 3px solid var(--color-muted);
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
 .login-help {
   margin: 0;
   color: var(--color-muted);
