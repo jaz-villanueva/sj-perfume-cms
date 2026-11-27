@@ -43,6 +43,12 @@ Options:
 
 Exit code 0 means success. Exit code 2 means an input or setting was rejected. In that case nothing is written, and the error lines are printed to stderr.
 
+**Sample data for the Forecasts page.** `scripts/build_sample_forecasts.py` generates seeded synthetic weekly history for the five sample products, runs the pipeline on it, and writes `frontend/src/features/forecasts/forecastSample.json`. The history is not client data. Run it from this folder:
+
+```bash
+.venv\Scripts\python.exe scripts\build_sample_forecasts.py
+```
+
 ## Inputs
 
 **`sales.csv`**: one row per product and week.
