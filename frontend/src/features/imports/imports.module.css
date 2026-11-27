@@ -1,0 +1,243 @@
+/* Data import styles (Module 3). Same look as the trends and dashboard pages: black labels, white cards
+   with hairline borders, rose gold only in thin decorative rules. */
+
+.page {
+  display: grid;
+  gap: 1.25rem;
+}
+
+/* ---- header ---- */
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.band {
+  display: inline-block;
+  margin: 0;
+  padding: 0.2rem 0.5rem 0.2rem 0.74rem;
+  background: #000;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0.55rem 0 0;
+  font-size: 3rem;
+}
+
+/* a short rose-gold rule, like the trim on their marble display */
+.title::after {
+  content: '';
+  display: block;
+  width: 3rem;
+  height: 1px;
+  margin: 0.75rem 0 0.7rem;
+  background: var(--color-rose);
+}
+
+.lead {
+  margin: 0;
+  color: var(--color-muted);
+  font-weight: 300;
+}
+
+.field,
+.fileField {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.field select {
+  min-width: 11rem;
+  padding: 0.45rem 2rem 0.45rem 0.9rem;
+  border: 1px solid #cfcac4;
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.sampleNote {
+  justify-self: start;
+  margin: 0;
+  padding: 0.3rem 0.95rem;
+  border: 1px solid #d6d1cb;
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.error {
+  margin: 0;
+  color: #b42318;
+}
+
+.error p {
+  margin: 0.25rem 0;
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+/* ---- panels ---- */
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* the column can't grow to fit a wide table */
+  gap: 0.75rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  padding: 1.25rem;
+  min-width: 0;
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.rules {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.88rem;
+  color: var(--color-muted);
+  display: grid;
+  gap: 0.3rem;
+}
+
+.fileField input[type='file'] {
+  max-width: 100%;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+/* Links and buttons share one look. */
+.button,
+.primary {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border: 1px solid #141414;
+  border-radius: 999px;
+  background: #141414;
+  color: #fff;
+  font: inherit;
+  font-size: 0.85rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button {
+  background: var(--color-surface);
+  color: #141414;
+}
+
+.primary:disabled {
+  background: #d6d1cb;
+  border-color: #d6d1cb;
+  color: #6e6964;
+  cursor: not-allowed;
+}
+
+/* ---- tables ---- */
+
+/* A table wider than its card scrolls inside the card instead of running past it on phones. */
+.scroll {
+  overflow-x: auto;
+  max-height: 28rem;
+}
+
+.table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.table th,
+.table td {
+  padding: 0.5rem 0.4rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  white-space: nowrap;
+  vertical-align: top;
+}
+
+.table thead th {
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.table tbody th {
+  font-weight: 400;
+}
+
+.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.valid {
+  color: #1d6b3a;
+  font-weight: 500;
+}
+
+.invalid {
+  color: #b42318;
+  font-weight: 500;
+}
+
+/* Problem text wraps so that a long message stays readable in the preview. */
+.problems {
+  white-space: normal;
+  min-width: 16rem;
+  color: #b42318;
+}
+
+@media (max-width: 40rem) {
+  .title {
+    font-size: 2.2rem;
+  }
+
+  /* Phone tap targets on this page only: buttons and dropdowns at least 44 px (WCAG 2.5.5). */
+  .page button,
+  .page select,
+  .button {
+    min-height: 44px;
+  }
+}
