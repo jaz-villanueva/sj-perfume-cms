@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useAuth } from '../../app/auth.js'
 import { formatPeso } from '../sales/saleUtils.js'
 import ChannelBreakdown from './ChannelBreakdown.jsx'
 import DailySalesChart from './DailySalesChart.jsx'
@@ -16,6 +17,10 @@ const count = new Intl.NumberFormat('en-PH')
 const DEFAULT_PERIOD = dashboardApi.isSample ? 0 : 30
 
 export default function DashboardPage() {
+  // Revenue and money figures are for the Owner only (FR-11). Anything other than 'owner'
+  // (including a role that has not loaded yet) gets the Staff view.
+  const { role } = useAuth()
+  const canSeeRevenue = role === 'owner'
   const [period, setPeriod] = useState(DEFAULT_PERIOD)
   const [data, setData] = useState(null)
   const [loadError, setLoadError] = useState('')
@@ -62,10 +67,12 @@ export default function DashboardPage() {
       {data && (
         <>
           <div className={styles.tiles}>
-            <div className={`${styles.tile} ${styles.hero}`}>
-              <p className={styles.tileLabel}>Revenue</p>
-              <p className={styles.tileValue}>{formatPeso(data.summary.revenue)}</p>
-            </div>
+            {canSeeRevenue && (
+              <div className={`${styles.tile} ${styles.hero}`}>
+                <p className={styles.tileLabel}>Revenue</p>
+                <p className={styles.tileValue}>{formatPeso(data.summary.revenue)}</p>
+              </div>
+            )}
             <div className={styles.tile}>
               <p className={styles.tileLabel}>Sales</p>
               <p className={styles.tileValue}>{count.format(data.summary.salesCount)}</p>
@@ -74,24 +81,26 @@ export default function DashboardPage() {
               <p className={styles.tileLabel}>Units sold</p>
               <p className={styles.tileValue}>{count.format(data.summary.units)}</p>
             </div>
-            <div className={styles.tile}>
-              <p className={styles.tileLabel}>Average sale</p>
-              <p className={styles.tileValue}>{formatPeso(data.summary.averageSale)}</p>
-            </div>
+            {canSeeRevenue && (
+              <div className={styles.tile}>
+                <p className={styles.tileLabel}>Average sale</p>
+                <p className={styles.tileValue}>{formatPeso(data.summary.averageSale)}</p>
+              </div>
+            )}
           </div>
 
           <div className={styles.rowWide}>
-            <DailySalesChart days={data.daily} />
-            <ChannelBreakdown rows={data.byChannel} />
+            {canSeeRevenue && <DailySalesChart days={data.daily} />}
+            <ChannelBreakdown rows={data.byChannel} showRevenue={canSeeRevenue} />
           </div>
 
           <div className={styles.rowThree}>
-            <TopProducts products={data.topProducts} />
-            <TopBuyers buyers={data.topBuyers} />
+            <TopProducts products={data.topProducts} showRevenue={canSeeRevenue} />
+            <TopBuyers buyers={data.topBuyers} showRevenue={canSeeRevenue} />
             <StockWatch products={data.stockWatch} />
           </div>
 
-          <RecentSales sales={data.recentSales} />
+          <RecentSales sales={data.recentSales} showRevenue={canSeeRevenue} />
 
           <div className={`${styles.panel} ${styles.planned}`}>
             <h2>Reorder suggestions</h2>

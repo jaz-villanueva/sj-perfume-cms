@@ -1,7 +1,8 @@
 import { channelLabel, formatDateTime, formatPeso } from '../sales/saleUtils.js'
 import styles from './dashboard.module.css'
 
-export default function RecentSales({ sales }) {
+// The Total column is shown to Owners only (FR-11).
+export default function RecentSales({ sales, showRevenue = true }) {
   return (
     <div className={styles.panel}>
       <h2>Recent sales</h2>
@@ -17,7 +18,7 @@ export default function RecentSales({ sales }) {
                 <th scope="col">Date</th>
                 <th scope="col">Channel</th>
                 <th scope="col">Customer / reseller</th>
-                <th scope="col" className={styles.number}>Total</th>
+                {showRevenue && <th scope="col" className={styles.number}>Total</th>}
               </tr>
             </thead>
             <tbody>
@@ -30,7 +31,7 @@ export default function RecentSales({ sales }) {
                   <td>{formatDateTime(sale.soldAt)}</td>
                   <td>{channelLabel(sale.channel)}</td>
                   <td>{sale.customerName ?? sale.resellerName ?? '—'}</td>
-                  <td className={styles.number}>{formatPeso(sale.total)}</td>
+                  {showRevenue && <td className={styles.number}>{formatPeso(sale.total)}</td>}
                 </tr>
               ))}
             </tbody>

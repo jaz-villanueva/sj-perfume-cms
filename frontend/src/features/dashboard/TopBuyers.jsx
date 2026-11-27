@@ -3,8 +3,9 @@ import styles from './dashboard.module.css'
 
 const KIND = { customer: 'Customer', reseller: 'Reseller' }
 
-// Customer and reseller activity (FR-11): biggest buyers in the period.
-export default function TopBuyers({ buyers }) {
+// Customer and reseller activity (FR-11): biggest buyers in the period. The revenue column is
+// shown to Owners only.
+export default function TopBuyers({ buyers, showRevenue = true }) {
   return (
     <div className={styles.panel}>
       <h2>Customers &amp; resellers</h2>
@@ -17,7 +18,7 @@ export default function TopBuyers({ buyers }) {
             <tr>
               <th scope="col">Buyer</th>
               <th scope="col" className={styles.number}>Sales</th>
-              <th scope="col" className={styles.number}>Revenue</th>
+              {showRevenue && <th scope="col" className={styles.number}>Revenue</th>}
             </tr>
           </thead>
           <tbody>
@@ -28,7 +29,7 @@ export default function TopBuyers({ buyers }) {
                   <span className={styles.sku}>{KIND[buyer.kind]}</span>
                 </td>
                 <td className={styles.number}>{buyer.salesCount}</td>
-                <td className={styles.number}>{formatPeso(buyer.revenue)}</td>
+                {showRevenue && <td className={styles.number}>{formatPeso(buyer.revenue)}</td>}
               </tr>
             ))}
           </tbody>
