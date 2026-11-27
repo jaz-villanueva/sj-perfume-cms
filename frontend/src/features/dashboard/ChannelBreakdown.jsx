@@ -3,16 +3,16 @@ import styles from './dashboard.module.css'
 
 const salesWord = (n) => (n === 1 ? 'sale' : 'sales')
 
-// Sales per channel: label and value on one line, bar underneath, so the bars keep their full
-// width even in a narrow panel. Owners see revenue; Staff see the number of sales only (FR-11).
+// Where sales come from: label and value on one line, bar underneath. Owners see money in;
+// Staff see the number of sales only (FR-11).
 export default function ChannelBreakdown({ rows, showRevenue = true }) {
   const measure = (row) => (showRevenue ? row.revenue : row.salesCount)
   const max = Math.max(0, ...rows.map(measure))
 
   return (
     <div className={styles.panel}>
-      <h2>Sales by channel</h2>
-      <p className={styles.subtitle}>{showRevenue ? 'Revenue in the period' : 'Sales in the period'}</p>
+      <h2>Where sales come from</h2>
+      <p className={styles.subtitle}>{showRevenue ? 'Money in' : 'Sales'}</p>
       <ul className={styles.barList}>
         {rows.map((row) => (
           <li key={row.channel}>

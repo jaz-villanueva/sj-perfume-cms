@@ -89,13 +89,13 @@ export default function ReportsPage() {
           <h1 className={styles.title}>Reports</h1>
           <p className={styles.lead}>
             {isOwner
-              ? 'Sales, product, buyer and stock reports. Voided sales never count toward totals.'
-              : 'Stock on hand for each product.'}
+              ? 'What sold, who bought, and what is running low.'
+              : 'How much stock we have for each product.'}
           </p>
         </div>
         {isOwner && (
           <label className={styles.period}>
-            <span className={styles.eyebrow}>Period</span>
+            <span className={styles.eyebrow}>Show</span>
             <select value={period} onChange={(e) => setPeriod(Number(e.target.value))}>
               {REPORT_PERIODS.map((option) => (
                 <option key={option.value} value={option.value}>{option.label}</option>
@@ -105,7 +105,7 @@ export default function ReportsPage() {
         )}
       </header>
 
-      {salesApi.isSample && <p className={styles.note}>Showing sample data. The database is not connected yet.</p>}
+      {salesApi.isSample && <p className={styles.note}>Sample data. Not real sales.</p>}
       {truncated && (
         <p className={styles.note}>
           Showing the latest {SALES_LIST_LIMIT} sales. Older sales are left out, so the sales reports can be short for older periods.
@@ -120,17 +120,17 @@ export default function ReportsPage() {
             <>
               <SalesByChannel
                 report={channels}
-                subtitle={`${periodText}. Voided sales are left out.`}
+                subtitle={`${periodText}. Cancelled sales are left out.`}
                 onDownload={() => downloadCsv(csvFileName('sales-by-channel', period, data.now), salesCsv(channels))}
               />
               <ProductPerformance
                 report={products}
-                subtitle={`${periodText}. Revenue is the sum of the lines sold.`}
+                subtitle={`${periodText}. Money in from each product.`}
                 onDownload={() => downloadCsv(csvFileName('product-performance', period, data.now), productsCsv(products))}
               />
               <BuyerActivity
                 report={buyers}
-                subtitle={`${periodText}. Walk-in sales with no customer are one row.`}
+                subtitle={`${periodText}. Walk-in sales are not listed by name.`}
                 onDownload={() => downloadCsv(csvFileName('customer-reseller-activity', period, data.now), buyersCsv(buyers))}
               />
             </>
@@ -155,7 +155,7 @@ function ReportPanel({ id, title, subtitle, onDownload, children }) {
           <h2 id={id}>{title}</h2>
           <p className={styles.subtitle}>{subtitle}</p>
         </div>
-        <button type="button" className={styles.download} onClick={onDownload}>Download CSV</button>
+        <button type="button" className={styles.download} onClick={onDownload}>Download</button>
       </div>
       {children}
     </section>
@@ -164,14 +164,14 @@ function ReportPanel({ id, title, subtitle, onDownload, children }) {
 
 function SalesByChannel({ report, subtitle, onDownload }) {
   return (
-    <ReportPanel id="sales-heading" title="Sales by channel" subtitle={subtitle} onDownload={onDownload}>
+    <ReportPanel id="sales-heading" title="Where sales came from" subtitle={subtitle} onDownload={onDownload}>
       <table className={styles.table}>
         <thead>
           <tr>
             <th scope="col">Channel</th>
             <th scope="col" className={styles.number}>Sales</th>
-            <th scope="col" className={styles.number}>Units</th>
-            <th scope="col" className={styles.number}>Revenue</th>
+            <th scope="col" className={styles.number}>Bottles</th>
+            <th scope="col" className={styles.number}>Money in</th>
           </tr>
         </thead>
         <tbody>
@@ -199,7 +199,7 @@ function SalesByChannel({ report, subtitle, onDownload }) {
 
 function ProductPerformance({ report, subtitle, onDownload }) {
   return (
-    <ReportPanel id="products-heading" title="Product performance" subtitle={subtitle} onDownload={onDownload}>
+    <ReportPanel id="products-heading" title="Best sellers" subtitle={subtitle} onDownload={onDownload}>
       {report.rows.length === 0 ? (
         <p className={styles.muted}>No products sold in this period.</p>
       ) : (
@@ -207,8 +207,8 @@ function ProductPerformance({ report, subtitle, onDownload }) {
           <thead>
             <tr>
               <th scope="col">Product</th>
-              <th scope="col" className={styles.number}>Units</th>
-              <th scope="col" className={styles.number}>Revenue</th>
+              <th scope="col" className={styles.number}>Bottles</th>
+              <th scope="col" className={styles.number}>Money in</th>
             </tr>
           </thead>
           <tbody>
@@ -238,17 +238,17 @@ function ProductPerformance({ report, subtitle, onDownload }) {
 
 function BuyerActivity({ report, subtitle, onDownload }) {
   return (
-    <ReportPanel id="buyers-heading" title="Customer and reseller activity" subtitle={subtitle} onDownload={onDownload}>
+    <ReportPanel id="buyers-heading" title="Best customers" subtitle={subtitle} onDownload={onDownload}>
       {report.rows.length === 0 ? (
         <p className={styles.muted}>No sales in this period.</p>
       ) : (
         <table className={styles.table}>
           <thead>
             <tr>
-              <th scope="col">Buyer</th>
+              <th scope="col">Customer</th>
               <th scope="col">Type</th>
               <th scope="col" className={styles.number}>Sales</th>
-              <th scope="col" className={styles.number}>Revenue</th>
+              <th scope="col" className={styles.number}>Money in</th>
             </tr>
           </thead>
           <tbody>
@@ -279,8 +279,8 @@ function StockStatus({ report, onDownload }) {
   return (
     <ReportPanel
       id="stock-heading"
-      title="Stock status"
-      subtitle="On hand now, against each product's reorder level. Out of stock: none on hand. Low stock: at or below the reorder level."
+      title="Stock levels"
+      subtitle="How much of each product we have left, and what is running low."
       onDownload={onDownload}
     >
       <p className={styles.counts}>
@@ -293,8 +293,8 @@ function StockStatus({ report, onDownload }) {
           <thead>
             <tr>
               <th scope="col">Product</th>
-              <th scope="col" className={styles.number}>On hand</th>
-              <th scope="col" className={styles.number}>Reorder level</th>
+              <th scope="col" className={styles.number}>In stock</th>
+              <th scope="col" className={styles.number}>Restock at</th>
               <th scope="col">Status</th>
             </tr>
           </thead>

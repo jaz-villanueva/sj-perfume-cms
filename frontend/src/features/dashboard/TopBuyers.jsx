@@ -3,22 +3,21 @@ import styles from './dashboard.module.css'
 
 const KIND = { customer: 'Customer', reseller: 'Reseller' }
 
-// Customer and reseller activity (FR-11): biggest buyers in the period. The revenue column is
-// shown to Owners only.
+// Biggest buyers (FR-11). The money column is shown to Owners only.
 export default function TopBuyers({ buyers, showRevenue = true }) {
   return (
     <div className={styles.panel}>
-      <h2>Customers &amp; resellers</h2>
-      <p className={styles.subtitle}>Top buyers in the period</p>
+      <h2>Best customers</h2>
+      <p className={styles.subtitle}>Who bought the most</p>
       {buyers.length === 0 ? (
-        <p className={styles.muted}>No named buyers in this period.</p>
+        <p className={styles.muted}>No customers yet.</p>
       ) : (
         <table className={styles.table}>
           <thead>
             <tr>
-              <th scope="col">Buyer</th>
+              <th scope="col">Customer</th>
               <th scope="col" className={styles.number}>Sales</th>
-              {showRevenue && <th scope="col" className={styles.number}>Revenue</th>}
+              {showRevenue && <th scope="col" className={styles.number}>Money in</th>}
             </tr>
           </thead>
           <tbody>

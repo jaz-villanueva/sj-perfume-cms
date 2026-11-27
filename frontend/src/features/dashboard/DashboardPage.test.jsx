@@ -12,31 +12,31 @@ const renderAs = (role) =>
   )
 
 describe('Dashboard by role', () => {
-  it('shows the revenue figures to the Owner', async () => {
+  it('shows the money figures to the Owner', async () => {
     renderAs('owner')
-    await screen.findByRole('heading', { name: 'Top products' })
+    await screen.findByRole('heading', { name: 'Best sellers' })
 
     expect(screen.getByText('Average sale')).toBeTruthy()
-    expect(screen.getByRole('heading', { name: 'Daily sales' })).toBeTruthy()
-    expect(screen.getByText('Revenue in the period')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Sales each day' })).toBeTruthy()
+    expect(screen.getByText('Money in each day')).toBeTruthy()
     expect(document.body.textContent).toMatch('₱')
   })
 
   it('hides every money figure from Staff but keeps the counts and stock', async () => {
     renderAs('staff')
-    await screen.findByRole('heading', { name: 'Top products' })
+    await screen.findByRole('heading', { name: 'Best sellers' })
 
-    // Tiles and the daily revenue chart are not shown.
+    // Tiles and the daily money chart are not shown.
     expect(screen.queryByText('Average sale')).toBeNull()
-    expect(screen.queryByRole('heading', { name: 'Daily sales' })).toBeNull()
-    expect(screen.queryByText('Revenue')).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Sales each day' })).toBeNull()
+    expect(screen.queryByText('Money in')).toBeNull()
 
-    // Panels keep their counts, without the revenue columns or totals.
-    expect(screen.getByText('Units sold')).toBeTruthy()
-    expect(screen.getByRole('heading', { name: 'Sales by channel' })).toBeTruthy()
-    expect(screen.getByText('Sales in the period')).toBeTruthy()
-    expect(screen.queryByText('Total')).toBeNull()
-    expect(screen.getByRole('heading', { name: 'Stock watch' })).toBeTruthy()
+    // Panels keep their counts, without the money columns.
+    expect(screen.getByText('Bottles sold')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Where sales come from' })).toBeTruthy()
+    expect(screen.getAllByText('Sales').length).toBeGreaterThan(0)
+    expect(screen.queryByText('Amount')).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Running low' })).toBeTruthy()
 
     // No peso amount appears anywhere on the page.
     expect(document.body.textContent).not.toMatch('₱')
@@ -44,7 +44,7 @@ describe('Dashboard by role', () => {
 
   it('treats a role that has not loaded yet as Staff', async () => {
     renderAs(null)
-    await screen.findByRole('heading', { name: 'Top products' })
+    await screen.findByRole('heading', { name: 'Best sellers' })
 
     expect(screen.queryByText('Average sale')).toBeNull()
     expect(document.body.textContent).not.toMatch('₱')

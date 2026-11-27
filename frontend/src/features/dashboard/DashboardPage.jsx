@@ -46,10 +46,10 @@ export default function DashboardPage() {
         <div>
           <p className={styles.band}>Overview</p>
           <h1 className={styles.title}>Dashboard</h1>
-          <p className={styles.lead}>Sales, stock and customer activity at a glance.</p>
+          <p className={styles.lead}>How the shop is doing.</p>
         </div>
         <label className={styles.period}>
-          <span className={styles.eyebrow}>Period</span>
+          <span className={styles.eyebrow}>Show</span>
           <select value={period} onChange={(e) => setPeriod(Number(e.target.value))}>
             {PERIODS.map((p) => (
               <option key={p.value} value={p.value}>{p.label}</option>
@@ -59,7 +59,7 @@ export default function DashboardPage() {
       </header>
 
       {dashboardApi.isSample && (
-        <p className={styles.sampleNote}>Showing sample data. The database is not connected yet.</p>
+        <p className={styles.sampleNote}>Sample data. Not real sales.</p>
       )}
       {loadError && <p role="alert" className={styles.error}>{loadError}</p>}
       {!data && !loadError && <p className={styles.muted}>Loading…</p>}
@@ -69,7 +69,7 @@ export default function DashboardPage() {
           <div className={styles.tiles}>
             {canSeeRevenue && (
               <div className={`${styles.tile} ${styles.hero}`}>
-                <p className={styles.tileLabel}>Revenue</p>
+                <p className={styles.tileLabel}>Money in</p>
                 <p className={styles.tileValue}>{formatPeso(data.summary.revenue)}</p>
               </div>
             )}
@@ -78,7 +78,7 @@ export default function DashboardPage() {
               <p className={styles.tileValue}>{count.format(data.summary.salesCount)}</p>
             </div>
             <div className={styles.tile}>
-              <p className={styles.tileLabel}>Units sold</p>
+              <p className={styles.tileLabel}>Bottles sold</p>
               <p className={styles.tileValue}>{count.format(data.summary.units)}</p>
             </div>
             {canSeeRevenue && (
@@ -103,8 +103,8 @@ export default function DashboardPage() {
           <RecentSales sales={data.recentSales} showRevenue={canSeeRevenue} />
 
           <div className={`${styles.panel} ${styles.planned}`}>
-            <h2>Reorder suggestions</h2>
-            <p>Appears here once demand forecasting is running (FR-14, FR-15).</p>
+            <h2>Restock list</h2>
+            <p>See the Forecast page for what to restock next.</p>
           </div>
         </>
       )}

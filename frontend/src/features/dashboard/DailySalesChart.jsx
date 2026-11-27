@@ -13,8 +13,7 @@ function dayUnderPointer(event, dayCount) {
   return Math.min(dayCount - 1, Math.max(0, index))
 }
 
-// Revenue per day as columns. Hovering or focusing a day shows its total in the readout above
-// the chart; the same numbers are available as a table for keyboard and screen-reader users.
+// Money in each day as columns. Hovering or focusing a day shows it in the line above the chart.
 export default function DailySalesChart({ days }) {
   const [active, setActive] = useState(null)
   const max = Math.max(0, ...days.map((day) => day.revenue))
@@ -22,8 +21,8 @@ export default function DailySalesChart({ days }) {
 
   return (
     <div className={styles.panel}>
-      <h2>Daily sales</h2>
-      <p className={styles.subtitle}>Revenue per day, last {days.length} days</p>
+      <h2>Sales each day</h2>
+      <p className={styles.subtitle}>Money in each day</p>
 
       <p className={styles.readout} aria-live="polite">
         {shown ? (
@@ -34,12 +33,11 @@ export default function DailySalesChart({ days }) {
             </span>
           </>
         ) : (
-          <span className={styles.muted}>Point at or tab to a day to see its total.</span>
+          <span className={styles.muted}>Point at a day to see it.</span>
         )}
       </p>
 
       <div className={styles.chart}>
-        <span className={styles.chartMax}>{formatPeso(max)}</span>
         <div className={styles.columns} onPointerMove={(e) => setActive(dayUnderPointer(e, days.length))} onPointerLeave={() => setActive(null)}>
           {days.map((day, i) => (
             <button
@@ -62,34 +60,6 @@ export default function DailySalesChart({ days }) {
           <span>{shortDate.format(days[days.length - 1].date)}</span>
         </div>
       </div>
-
-      <details className={styles.tableToggle}>
-        <summary>Show as a table</summary>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th scope="col">Day</th>
-              <th scope="col" className={styles.number}>Sales</th>
-              <th scope="col" className={styles.number}>Revenue</th>
-            </tr>
-          </thead>
-          <tbody>
-            {days.some((day) => day.salesCount > 0) ? (
-              days.filter((day) => day.salesCount > 0).map((day) => (
-                <tr key={day.key}>
-                  <td>{longDate.format(day.date)}</td>
-                  <td className={styles.number}>{day.salesCount}</td>
-                  <td className={styles.number}>{formatPeso(day.revenue)}</td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan={3} className={styles.muted}>No sales in these days.</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </details>
     </div>
   )
 }

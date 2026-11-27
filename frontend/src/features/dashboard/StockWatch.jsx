@@ -5,20 +5,20 @@ const STATUS = {
   low: { label: 'Low stock', className: styles.statusLow },
 }
 
-// Products at or below their reorder level (FR-6). Status always shows as text, not colour alone.
+// Products that need restocking soon (FR-6). Status always shows as text, not colour alone.
 export default function StockWatch({ products }) {
   return (
     <div className={styles.panel}>
-      <h2>Stock watch</h2>
-      <p className={styles.subtitle}>At or below the reorder level</p>
+      <h2>Running low</h2>
+      <p className={styles.subtitle}>Time to restock</p>
       {products.length === 0 ? (
-        <p className={styles.muted}>All products are above their reorder level.</p>
+        <p className={styles.muted}>Nothing is running low.</p>
       ) : (
         <table className={styles.table}>
           <thead>
             <tr>
               <th scope="col">Product</th>
-              <th scope="col" className={styles.number}>On hand</th>
+              <th scope="col" className={styles.number}>In stock</th>
               <th scope="col">Status</th>
             </tr>
           </thead>
@@ -29,9 +29,7 @@ export default function StockWatch({ products }) {
                   {product.name}
                   {product.sku && <span className={styles.sku}>{product.sku}</span>}
                 </td>
-                <td className={styles.number}>
-                  {product.onHand} <span className={styles.muted}>/ {product.reorderLevel}</span>
-                </td>
+                <td className={styles.number}>{product.onHand}</td>
                 <td>
                   <span className={`${styles.status} ${STATUS[product.status].className}`}>{STATUS[product.status].label}</span>
                 </td>

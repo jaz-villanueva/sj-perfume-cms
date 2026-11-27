@@ -1,21 +1,21 @@
 import { formatPeso } from '../sales/saleUtils.js'
 import styles from './dashboard.module.css'
 
-// Units per product. The revenue column is shown to Owners only (FR-11).
+// Best-selling products. The money column is shown to Owners only (FR-11).
 export default function TopProducts({ products, showRevenue = true }) {
   return (
     <div className={styles.panel}>
-      <h2>Top products</h2>
-      <p className={styles.subtitle}>By units sold in the period</p>
+      <h2>Best sellers</h2>
+      <p className={styles.subtitle}>Most bottles sold</p>
       {products.length === 0 ? (
-        <p className={styles.muted}>No sales in this period.</p>
+        <p className={styles.muted}>No sales yet.</p>
       ) : (
         <table className={styles.table}>
           <thead>
             <tr>
               <th scope="col">Product</th>
-              <th scope="col" className={styles.number}>Units</th>
-              {showRevenue && <th scope="col" className={styles.number}>Revenue</th>}
+              <th scope="col" className={styles.number}>Bottles</th>
+              {showRevenue && <th scope="col" className={styles.number}>Money in</th>}
             </tr>
           </thead>
           <tbody>

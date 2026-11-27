@@ -273,3 +273,101 @@
   font-size: 0.86rem;
   line-height: 1.5;
 }
+
+/* ---- simple cards and bars ---- */
+
+.cards {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.6rem;
+  background: #fff;
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.cardName {
+  margin: 0;
+  font-weight: 500;
+  color: #000;
+}
+
+.cardText {
+  margin: 0.2rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.pillWarn,
+.pillOk {
+  flex-shrink: 0;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.pillWarn {
+  background: var(--color-blush);
+  color: #873a31;
+}
+
+.pillOk {
+  background: #eef3ea;
+  color: #3d5a2f;
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 84px;
+  margin: 0.7rem 0 0.3rem;
+}
+
+.bar {
+  flex: 1;
+  min-height: 4px;
+  border-radius: 4px 4px 0 0;
+  background: #000;
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.plain {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+/* narrow, evenly spaced bars read more clearly than full-width blocks */
+.bars {
+  justify-content: space-between;
+}
+
+.bar {
+  flex: 0 0 auto;
+  width: 26px;
+  background: #3d3935;
+}

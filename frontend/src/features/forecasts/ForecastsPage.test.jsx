@@ -2,32 +2,29 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import ForecastsPage from './ForecastsPage.jsx'
 
-describe('Forecasts page (sample data)', () => {
-  it('labels the forecast as estimates and the reorder list as advisory', async () => {
+describe('Forecast page (sample data)', () => {
+  it('shows the restock list and the next 8 weeks in plain words', async () => {
     render(<ForecastsPage />)
-    await screen.findByRole('heading', { name: 'Reorder suggestions' })
+    await screen.findByRole('heading', { name: 'Restock list' })
 
-    expect(screen.getByText(/Advisory, from the forecast and current stock/)).toBeTruthy()
-    expect(screen.getByRole('heading', { name: 'Forecast, next 8 weeks' })).toBeTruthy()
-    expect(screen.getByText(/Estimated units per week/)).toBeTruthy()
-    expect(screen.getByText(/Showing sample data/)).toBeTruthy()
-    expect(screen.getByText(/Generated/)).toBeTruthy()
+    expect(screen.getByText('This is only a suggestion. The owner decides.')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Next 8 weeks' })).toBeTruthy()
+    expect(screen.getByText('Sample data. Not real sales.')).toBeTruthy()
   })
 
-  it('suggests an order for a product with no stock on hand', async () => {
+  it('tells the owner when a product will run out', async () => {
     render(<ForecastsPage />)
-    await screen.findByRole('heading', { name: 'Reorder suggestions' })
+    await screen.findByRole('heading', { name: 'Restock list' })
 
-    const row = screen.getAllByText('Oud Noir Extrait')[0].closest('tr')
-    expect(row.textContent).toMatch(/\d+ units/)
+    expect(screen.getAllByText('Restock soon').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Stock will run out before the next delivery.').length).toBeGreaterThan(0)
   })
 
-  it('flags low-confidence products and shows no peso amounts', async () => {
+  it('names the products with few past sales and shows no peso amounts', async () => {
     render(<ForecastsPage />)
-    await screen.findByRole('heading', { name: 'Reorder suggestions' })
+    await screen.findByRole('heading', { name: 'Rough guesses' })
 
-    expect(screen.getAllByText('Low confidence').length).toBeGreaterThan(0)
-    expect(screen.getByRole('heading', { name: 'Limitations' })).toBeTruthy()
+    expect(screen.getByText(/Treat these as rough guesses/)).toBeTruthy()
     expect(document.body.textContent).not.toMatch('₱')
   })
 })

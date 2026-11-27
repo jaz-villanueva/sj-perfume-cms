@@ -32,10 +32,9 @@ export default function ColumnChart({ items, format, averageLabel }) {
             </span>
           </>
         ) : (
-          <span className={styles.muted}>Point at or tab to a column to see its numbers.</span>
+          <span className={styles.muted}>Point at a bar to see it.</span>
         )}
       </p>
-      <p className={styles.scale}>Highest: {format(top)}</p>
 
       <div className={styles.plot} onPointerMove={(e) => setActive(indexAt(e))} onPointerLeave={() => setActive(null)}>
         {items.map((item, i) => (
