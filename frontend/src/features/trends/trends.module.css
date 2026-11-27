@@ -248,4 +248,11 @@
   .plot {
     height: 11rem;
   }
+
+  /* Phone tap targets on this page only: buttons and dropdowns at least 44 px (WCAG 2.5.5). */
+  .page button,
+  .page select {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }
