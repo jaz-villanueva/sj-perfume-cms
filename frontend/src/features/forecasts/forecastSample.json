@@ -1,0 +1,525 @@
+{
+  "sample": true,
+  "dataNote": "Synthetic weekly history for the five sample products, seeded so it can be reproduced. Not client data.",
+  "generatedAt": "2026-11-24T06:00:00Z",
+  "asOfWeek": "2026-11-23",
+  "horizonWeeks": 8,
+  "leadTimeWeeks": 2,
+  "methodCounts": {
+    "holt": 1,
+    "ma4": 2,
+    "ses": 2
+  },
+  "basisCounts": {
+    "pooled_short_history": 1,
+    "product_backtest": 4
+  },
+  "products": [
+    {
+      "sku": "SJ-000101",
+      "name": "Rose Velvet Eau de Parfum",
+      "onHand": 24,
+      "reorderLevel": 5
+    },
+    {
+      "sku": "SJ-000102",
+      "name": "Ocean Breeze Eau de Toilette",
+      "onHand": 15,
+      "reorderLevel": 5
+    },
+    {
+      "sku": "SJ-000103",
+      "name": "Vanilla Musk Eau de Parfum",
+      "onHand": 3,
+      "reorderLevel": 5
+    },
+    {
+      "sku": "SJ-000104",
+      "name": "Citrus Bloom Body Mist",
+      "onHand": 40,
+      "reorderLevel": 5
+    },
+    {
+      "sku": "SJ-000105",
+      "name": "Oud Noir Extrait",
+      "onHand": 0,
+      "reorderLevel": 5
+    }
+  ],
+  "forecasts": {
+    "SJ-000101": {
+      "method": "ma4",
+      "lowConfidence": false,
+      "limitations": "Estimate from 26 weekly points, of which 0 were gap weeks filled with 0 units. Zero weeks may be stock-outs rather than low demand. Assumes past demand patterns continue; promotions, price changes and new listings are not modelled. The method is a default pending the client data review (SRS section 5).",
+      "weeks": [
+        {
+          "weekStart": "2026-11-30",
+          "units": 7.8
+        },
+        {
+          "weekStart": "2026-12-07",
+          "units": 7.8
+        },
+        {
+          "weekStart": "2026-12-14",
+          "units": 7.8
+        },
+        {
+          "weekStart": "2026-12-21",
+          "units": 7.8
+        },
+        {
+          "weekStart": "2026-12-28",
+          "units": 7.8
+        },
+        {
+          "weekStart": "2027-01-04",
+          "units": 7.8
+        },
+        {
+          "weekStart": "2027-01-11",
+          "units": 7.8
+        },
+        {
+          "weekStart": "2027-01-18",
+          "units": 7.8
+        }
+      ]
+    },
+    "SJ-000102": {
+      "method": "holt",
+      "lowConfidence": false,
+      "limitations": "Estimate from 26 weekly points, of which 0 were gap weeks filled with 0 units. Zero weeks may be stock-outs rather than low demand. Assumes past demand patterns continue; promotions, price changes and new listings are not modelled. The method is a default pending the client data review (SRS section 5).",
+      "weeks": [
+        {
+          "weekStart": "2026-11-30",
+          "units": 4.0
+        },
+        {
+          "weekStart": "2026-12-07",
+          "units": 3.8
+        },
+        {
+          "weekStart": "2026-12-14",
+          "units": 3.7
+        },
+        {
+          "weekStart": "2026-12-21",
+          "units": 3.6
+        },
+        {
+          "weekStart": "2026-12-28",
+          "units": 3.5
+        },
+        {
+          "weekStart": "2027-01-04",
+          "units": 3.4
+        },
+        {
+          "weekStart": "2027-01-11",
+          "units": 3.3
+        },
+        {
+          "weekStart": "2027-01-18",
+          "units": 3.2
+        }
+      ]
+    },
+    "SJ-000103": {
+      "method": "ma4",
+      "lowConfidence": true,
+      "limitations": "Estimate from 26 weekly points, of which 0 were gap weeks filled with 0 units. Zero weeks may be stock-outs rather than low demand. Assumes past demand patterns continue; promotions, price changes and new listings are not modelled. The method is a default pending the client data review (SRS section 5). Low confidence: 42% of weeks have zero units (more than 30%); 7 one-off spike week(s) above 3x the prior 8-week median (first: week of 2026-08-03, 1 units).",
+      "weeks": [
+        {
+          "weekStart": "2026-11-30",
+          "units": 2.5
+        },
+        {
+          "weekStart": "2026-12-07",
+          "units": 2.5
+        },
+        {
+          "weekStart": "2026-12-14",
+          "units": 2.5
+        },
+        {
+          "weekStart": "2026-12-21",
+          "units": 2.5
+        },
+        {
+          "weekStart": "2026-12-28",
+          "units": 2.5
+        },
+        {
+          "weekStart": "2027-01-04",
+          "units": 2.5
+        },
+        {
+          "weekStart": "2027-01-11",
+          "units": 2.5
+        },
+        {
+          "weekStart": "2027-01-18",
+          "units": 2.5
+        }
+      ]
+    },
+    "SJ-000104": {
+      "method": "ses",
+      "lowConfidence": true,
+      "limitations": "Estimate from 26 weekly points, of which 0 were gap weeks filled with 0 units. Zero weeks may be stock-outs rather than low demand. Assumes past demand patterns continue; promotions, price changes and new listings are not modelled. The method is a default pending the client data review (SRS section 5). Low confidence: 1 one-off spike week(s) above 3x the prior 8-week median (first: week of 2026-08-24, 40 units).",
+      "weeks": [
+        {
+          "weekStart": "2026-11-30",
+          "units": 12.4
+        },
+        {
+          "weekStart": "2026-12-07",
+          "units": 12.4
+        },
+        {
+          "weekStart": "2026-12-14",
+          "units": 12.4
+        },
+        {
+          "weekStart": "2026-12-21",
+          "units": 12.4
+        },
+        {
+          "weekStart": "2026-12-28",
+          "units": 12.4
+        },
+        {
+          "weekStart": "2027-01-04",
+          "units": 12.4
+        },
+        {
+          "weekStart": "2027-01-11",
+          "units": 12.4
+        },
+        {
+          "weekStart": "2027-01-18",
+          "units": 12.4
+        }
+      ]
+    },
+    "SJ-000105": {
+      "method": "ses",
+      "lowConfidence": true,
+      "limitations": "Estimate from 10 weekly points, of which 0 were gap weeks filled with 0 units. Zero weeks may be stock-outs rather than low demand. Assumes past demand patterns continue; promotions, price changes and new listings are not modelled. The method is a default pending the client data review (SRS section 5). Low confidence: only 10 weeks of history (fewer than 12).",
+      "weeks": [
+        {
+          "weekStart": "2026-11-30",
+          "units": 2.0
+        },
+        {
+          "weekStart": "2026-12-07",
+          "units": 2.0
+        },
+        {
+          "weekStart": "2026-12-14",
+          "units": 2.0
+        },
+        {
+          "weekStart": "2026-12-21",
+          "units": 2.0
+        },
+        {
+          "weekStart": "2026-12-28",
+          "units": 2.0
+        },
+        {
+          "weekStart": "2027-01-04",
+          "units": 2.0
+        },
+        {
+          "weekStart": "2027-01-11",
+          "units": 2.0
+        },
+        {
+          "weekStart": "2027-01-18",
+          "units": 2.0
+        }
+      ]
+    }
+  },
+  "reorder": [
+    {
+      "sku": "SJ-000101",
+      "name": "Rose Velvet Eau de Parfum",
+      "method": "ma4",
+      "leadTimeWeeks": 2,
+      "onHandUnits": 24,
+      "reorderLevel": 5,
+      "forecastLeadTimeUnits": 15.5,
+      "projectedStockUnits": 8.5,
+      "suggestedOrderUnits": 0,
+      "forecastWeeksUsed": "2026-11-30;2026-12-07",
+      "lowConfidence": false,
+      "reason": "Projected stock after the 2-week lead time is 8.5 units (on hand 24 minus forecast demand 15.5 over weeks 2026-11-30 to 2026-12-07), at or above the reorder level of 5. No order suggested. Advisory only: nothing is ordered or sent.",
+      "label": "advisory"
+    },
+    {
+      "sku": "SJ-000102",
+      "name": "Ocean Breeze Eau de Toilette",
+      "method": "holt",
+      "leadTimeWeeks": 2,
+      "onHandUnits": 15,
+      "reorderLevel": 5,
+      "forecastLeadTimeUnits": 7.8,
+      "projectedStockUnits": 7.2,
+      "suggestedOrderUnits": 0,
+      "forecastWeeksUsed": "2026-11-30;2026-12-07",
+      "lowConfidence": false,
+      "reason": "Projected stock after the 2-week lead time is 7.2 units (on hand 15 minus forecast demand 7.8 over weeks 2026-11-30 to 2026-12-07), at or above the reorder level of 5. No order suggested. Advisory only: nothing is ordered or sent.",
+      "label": "advisory"
+    },
+    {
+      "sku": "SJ-000103",
+      "name": "Vanilla Musk Eau de Parfum",
+      "method": "ma4",
+      "leadTimeWeeks": 2,
+      "onHandUnits": 3,
+      "reorderLevel": 5,
+      "forecastLeadTimeUnits": 5.0,
+      "projectedStockUnits": 0.0,
+      "suggestedOrderUnits": 7,
+      "forecastWeeksUsed": "2026-11-30;2026-12-07",
+      "lowConfidence": true,
+      "reason": "Projected stock after the 2-week lead time is 0.0 units (on hand 3 minus forecast demand 5.0 over weeks 2026-11-30 to 2026-12-07). That is below the reorder level of 5, so an advisory order of 7 units is suggested. Forecast demand exceeds on-hand stock within the lead time. The forecast is low confidence, so check before acting. Advisory only: nothing is ordered or sent.",
+      "label": "advisory"
+    },
+    {
+      "sku": "SJ-000104",
+      "name": "Citrus Bloom Body Mist",
+      "method": "ses",
+      "leadTimeWeeks": 2,
+      "onHandUnits": 40,
+      "reorderLevel": 5,
+      "forecastLeadTimeUnits": 24.8,
+      "projectedStockUnits": 15.2,
+      "suggestedOrderUnits": 0,
+      "forecastWeeksUsed": "2026-11-30;2026-12-07",
+      "lowConfidence": true,
+      "reason": "Projected stock after the 2-week lead time is 15.2 units (on hand 40 minus forecast demand 24.8 over weeks 2026-11-30 to 2026-12-07), at or above the reorder level of 5. No order suggested. The forecast is low confidence, so check before acting. Advisory only: nothing is ordered or sent.",
+      "label": "advisory"
+    },
+    {
+      "sku": "SJ-000105",
+      "name": "Oud Noir Extrait",
+      "method": "ses",
+      "leadTimeWeeks": 2,
+      "onHandUnits": 0,
+      "reorderLevel": 5,
+      "forecastLeadTimeUnits": 3.9,
+      "projectedStockUnits": 0.0,
+      "suggestedOrderUnits": 9,
+      "forecastWeeksUsed": "2026-11-30;2026-12-07",
+      "lowConfidence": true,
+      "reason": "Projected stock after the 2-week lead time is 0.0 units (on hand 0 minus forecast demand 3.9 over weeks 2026-11-30 to 2026-12-07). That is below the reorder level of 5, so an advisory order of 9 units is suggested. Forecast demand exceeds on-hand stock within the lead time. The forecast is low confidence, so check before acting. Advisory only: nothing is ordered or sent.",
+      "label": "advisory"
+    }
+  ],
+  "backtest": [
+    {
+      "sku": "SJ-000101",
+      "candidate": "naive",
+      "evalWeeks": 8,
+      "mae": 1.125,
+      "wape": 0.1698,
+      "mase": 0.683,
+      "selected": false,
+      "selectionBasis": "product_backtest"
+    },
+    {
+      "sku": "SJ-000101",
+      "candidate": "ma4",
+      "evalWeeks": 8,
+      "mae": 1.062,
+      "wape": 0.1604,
+      "mase": 0.6451,
+      "selected": true,
+      "selectionBasis": "product_backtest"
+    },
+    {
+      "sku": "SJ-000101",
+      "candidate": "ses",
+      "evalWeeks": 8,
+      "mae": 1.414,
+      "wape": 0.2135,
+      "mase": 0.8586,
+      "selected": false,
+      "selectionBasis": "product_backtest"
+    },
+    {
+      "sku": "SJ-000101",
+      "candidate": "holt",
+      "evalWeeks": 8,
+      "mae": 1.129,
+      "wape": 0.1705,
+      "mase": 0.6858,
+      "selected": false,
+      "selectionBasis": "product_backtest"
+    },
+    {
+      "sku": "SJ-000102",
+      "candidate": "naive",
+      "evalWeeks": 8,
+      "mae": 2.375,
+      "wape": 0.5758,
+      "mase": 0.8777,
+      "selected": false,
+      "selectionBasis": "product_backtest"
+    },
+    {
+      "sku": "SJ-000102",
+      "candidate": "ma4",
+      "evalWeeks": 8,
+      "mae": 2.156,
+      "wape": 0.5227,
+      "mase": 0.7969,
+      "selected": false,
+      "selectionBasis": "product_backtest"
+    },
+    {
+      "sku": "SJ-000102",
+      "candidate": "ses",
+      "evalWeeks": 8,
+      "mae": 1.803,
+      "wape": 0.4371,
+      "mase": 0.6664,
+      "selected": false,
+      "selectionBasis": "product_backtest"
+    },
+    {
+      "sku": "SJ-000102",
+      "candidate": "holt",
+      "evalWeeks": 8,
+      "mae": 1.775,
+      "wape": 0.4303,
+      "mase": 0.6559,
+      "selected": true,
+      "selectionBasis": "product_backtest"
+    },
+    {
+      "sku": "SJ-000103",
+      "candidate": "naive",
+      "evalWeeks": 8,
+      "mae": 1.875,
+      "wape": 1.0714,
+      "mase": 2.2768,
+      "selected": false,
+      "selectionBasis": "product_backtest"
+    },
+    {
+      "sku": "SJ-000103",
+      "candidate": "ma4",
+      "evalWeeks": 8,
+      "mae": 1.656,
+      "wape": 0.9464,
+      "mase": 2.0112,
+      "selected": true,
+      "selectionBasis": "product_backtest"
+    },
+    {
+      "sku": "SJ-000103",
+      "candidate": "ses",
+      "evalWeeks": 8,
+      "mae": 1.688,
+      "wape": 0.9643,
+      "mase": 2.0492,
+      "selected": false,
+      "selectionBasis": "product_backtest"
+    },
+    {
+      "sku": "SJ-000103",
+      "candidate": "holt",
+      "evalWeeks": 8,
+      "mae": 1.811,
+      "wape": 1.0349,
+      "mase": 2.1991,
+      "selected": false,
+      "selectionBasis": "product_backtest"
+    },
+    {
+      "sku": "SJ-000104",
+      "candidate": "naive",
+      "evalWeeks": 8,
+      "mae": 3.375,
+      "wape": 0.2935,
+      "mase": 0.4554,
+      "selected": false,
+      "selectionBasis": "product_backtest"
+    },
+    {
+      "sku": "SJ-000104",
+      "candidate": "ma4",
+      "evalWeeks": 8,
+      "mae": 2.906,
+      "wape": 0.2527,
+      "mase": 0.3921,
+      "selected": false,
+      "selectionBasis": "product_backtest"
+    },
+    {
+      "sku": "SJ-000104",
+      "candidate": "ses",
+      "evalWeeks": 8,
+      "mae": 2.51,
+      "wape": 0.2182,
+      "mase": 0.3386,
+      "selected": true,
+      "selectionBasis": "product_backtest"
+    },
+    {
+      "sku": "SJ-000104",
+      "candidate": "holt",
+      "evalWeeks": 8,
+      "mae": 2.524,
+      "wape": 0.2195,
+      "mase": 0.3406,
+      "selected": false,
+      "selectionBasis": "product_backtest"
+    },
+    {
+      "sku": "SJ-000105",
+      "candidate": "naive",
+      "evalWeeks": 6,
+      "mae": 2.0,
+      "wape": 0.9231,
+      "mase": 0.75,
+      "selected": false,
+      "selectionBasis": "pooled_short_history"
+    },
+    {
+      "sku": "SJ-000105",
+      "candidate": "ma4",
+      "evalWeeks": 6,
+      "mae": 1.292,
+      "wape": 0.5962,
+      "mase": 0.4844,
+      "selected": false,
+      "selectionBasis": "pooled_short_history"
+    },
+    {
+      "sku": "SJ-000105",
+      "candidate": "ses",
+      "evalWeeks": 6,
+      "mae": 1.422,
+      "wape": 0.6565,
+      "mase": 0.5334,
+      "selected": true,
+      "selectionBasis": "pooled_short_history"
+    },
+    {
+      "sku": "SJ-000105",
+      "candidate": "holt",
+      "evalWeeks": 6,
+      "mae": 1.819,
+      "wape": 0.8396,
+      "mase": 0.6822,
+      "selected": false,
+      "selectionBasis": "pooled_short_history"
+    }
+  ]
+}
