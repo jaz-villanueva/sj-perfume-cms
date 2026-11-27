@@ -1,0 +1,238 @@
+/* Reports styles (Module 3). Same look as the trends and dashboard pages: black-and-white labels, white
+   cards with hairline borders, black data marks, rose gold only in thin decorative rules. */
+
+.page {
+  display: grid;
+  gap: 1.25rem;
+}
+
+/* ---- header ---- */
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.band {
+  display: inline-block;
+  margin: 0;
+  padding: 0.2rem 0.5rem 0.2rem 0.74rem;
+  background: #000;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0.55rem 0 0;
+  font-size: 3rem;
+}
+
+/* a short rose-gold rule, like the trim on their marble display */
+.title::after {
+  content: '';
+  display: block;
+  width: 3rem;
+  height: 1px;
+  margin: 0.75rem 0 0.7rem;
+  background: var(--color-rose);
+}
+
+.lead {
+  margin: 0;
+  color: var(--color-muted);
+  font-weight: 300;
+}
+
+.period {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.period select {
+  min-width: 11rem;
+  padding: 0.45rem 2rem 0.45rem 0.9rem;
+  border: 1px solid #cfcac4;
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.note {
+  justify-self: start;
+  margin: 0;
+  padding: 0.3rem 0.95rem;
+  border: 1px solid #d6d1cb;
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.error {
+  margin: 0;
+  color: #b42318;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+/* ---- panels ---- */
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* the column can't grow to fit a wide table */
+  gap: 0.75rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  padding: 1.25rem;
+  min-width: 0;
+}
+
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.subtitle {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.download {
+  flex: none;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.download:hover {
+  background: var(--color-accent-soft);
+}
+
+.download:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.counts {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+/* ---- tables ---- */
+
+/* A table wider than its card scrolls inside the card instead of running past it on phones. */
+.table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.table th,
+.table td {
+  padding: 0.5rem 0.4rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th {
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.totalRow th,
+.totalRow td {
+  border-top: 1px solid var(--color-text);
+  border-bottom: 0;
+  font-weight: 600;
+}
+
+.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sku {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--color-muted);
+}
+
+.status {
+  display: inline-block;
+  padding: 0.12rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Status always shows as text, so colour is never the only signal. */
+.statusOut {
+  background: #000;
+  color: #fff;
+}
+
+.statusLow {
+  background: var(--color-blush);
+  color: #873a31;
+}
+
+.statusNormal {
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+}
+
+@media (max-width: 40rem) {
+  .title {
+    font-size: 2.2rem;
+  }
+
+  /* Phone tap targets on this page only: buttons and dropdowns at least 44 px (WCAG 2.5.5). */
+  .page button,
+  .page select {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
