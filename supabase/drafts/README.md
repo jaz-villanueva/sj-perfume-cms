@@ -6,9 +6,9 @@ folder runs anywhere until someone moves it there.
 
 | File | Status | Needs |
 |---|---|---|
-| `owner_only_sales_functions.sql` | Draft, untested. `trend_series` and `sales_summary`, both Owner-only (`is_owner()`). Not run against a database (Docker not installed, blocker B4). | Review with James Earl Cugal (blocker B2) and Robin; approval to add to `supabase/migrations`; a local or CI database run. |
+| `owner_only_sales_functions.sql` | Merged to `main` as `supabase/migrations/20261126120000_owner_only_sales_totals.sql`, and CI's database tests passed (PR #30). This copy is kept for reference only. | Nothing. |
+| `public_catalog_view.sql` | Draft, untested (DEF-04). The `public_catalog` view that the public catalog reads. Staging already has it, but no migration creates it. | Robin Louis Putong compares it with the staging definition. Then it moves to `supabase/migrations` with a pgTAP test. |
+| `import_batch.sql` | Draft, untested. The commit path for data import: `import_batches`, `import_row_errors` and `import_batch(kind, rows)`. The import page's commit button stays off until this is merged. | Owner approval (the import scope is still open in SRS §11). Then it moves to `supabase/migrations` with a pgTAP test, and `COMMIT_AVAILABLE` is switched on in `ImportsPage.jsx`. |
 
-## Open questions for the review
-
-- The Trends page is visible to Staff and shows revenue per week. If `trend_series` becomes Owner-only, the page has to hide the revenue columns for Staff, as the dashboard does.
-- `dashboard_summary` still returns revenue to any signed-in member. The dashboard hides it in the page only. A Staff version, or an Owner check, is needed to close blocker B2.
+No database has run these drafts. Docker is not installed here, so they cannot be tested locally. CI tests
+them only after they are moved into `supabase/migrations`, so each one needs that run before it is used.
