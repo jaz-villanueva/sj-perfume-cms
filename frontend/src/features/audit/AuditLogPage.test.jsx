@@ -12,6 +12,7 @@ describe('Audit log page', () => {
     expect(rows()[0]).toHaveTextContent('Shop Owner (sample) (Owner)')
     expect(screen.getByText('Retail price: ₱1,150.00 → ₱1,200.00')).toBeInTheDocument()
     expect(screen.getByText('Sale S-2026-000003')).toBeInTheDocument()
+    expect(screen.getByText('Voided by: — → Shop Owner (sample)')).toBeInTheDocument()
   })
 
   it('filters by area and action', async () => {
