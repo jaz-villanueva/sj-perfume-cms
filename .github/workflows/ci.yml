@@ -31,16 +31,7 @@ jobs:
       - run: npm test
       - run: npm run build
 
-  database:
-    name: Database (pgTAP)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: supabase/setup-cli@v3
-        with:
-          version: latest
-      - run: supabase db start
-      - run: supabase test db
+  # The database tests run in database.yml, only when files under supabase/ change.
 
   forecasting:
     name: Forecasting (pytest)
