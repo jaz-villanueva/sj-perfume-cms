@@ -1,5 +1,7 @@
--- DRAFT, NOT APPLIED. Stores the nightly forecast (FR-14, FR-15, NFR-11, NFR-12) and reads it for the
--- Forecast page and the dashboard's restock list.
+-- Forecast tables and latest_forecast() (FR-14, FR-15, NFR-11, NFR-12). Stores the nightly forecast and
+-- reads it for the Forecast page and the dashboard's restock list. Tested in supabase/tests/database/06_forecast_tables.test.sql.
+-- This was applied to the staging project by hand before the file was added here, so staging's migration
+-- history must record version 20261128130000 as well.
 --
 -- The nightly job (forecasting/scripts/nightly_forecast.py) writes these tables over a direct database
 -- connection, as the table owner, so no write policies are needed. Signed-in members (Owner and Staff)
