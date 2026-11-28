@@ -96,11 +96,20 @@ export function formatValue(value, key) {
   return String(value)
 }
 
+// Columns that hold a user account id. They are shown as the person's name.
+const USER_ID_FIELDS = new Set(['voided_by', 'deleted_by'])
+
+function formatField(value, key, nameOf) {
+  if (USER_ID_FIELDS.has(key) && value) return nameOf?.(value) ?? 'Unknown user'
+  return formatValue(value, key)
+}
+
 // Internal columns that say nothing to a reader.
 const HIDDEN = new Set(['id', 'created_at', 'updated_at', 'created_by', 'product_id', 'sale_id', 'customer_id', 'reseller_id', 'items'])
 
-// The before/after pairs of an edit, or the main values of a new record.
-export function describeChanges(entry) {
+// The before/after pairs of an edit, or the main values of a new record. `nameOf(id)` returns
+// the name of a user account, for columns such as "Voided by".
+export function describeChanges(entry, nameOf) {
   const oldData = entry.oldData ?? {}
   const newData = entry.newData ?? {}
   if (entry.action === 'insert' && entry.tableName === 'sales') {
@@ -114,8 +123,8 @@ export function describeChanges(entry) {
   const keys = [...new Set([...Object.keys(oldData), ...Object.keys(newData)])].filter((k) => !HIDDEN.has(k))
   return keys.map((k) => ({
     field: fieldLabel(k),
-    ...(k in oldData ? { from: formatValue(oldData[k], k) } : {}),
-    ...(k in newData ? { to: formatValue(newData[k], k) } : {}),
+    ...(k in oldData ? { from: formatField(oldData[k], k, nameOf) } : {}),
+    ...(k in newData ? { to: formatField(newData[k], k, nameOf) } : {}),
   }))
 }
 

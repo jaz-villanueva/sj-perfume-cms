@@ -24,7 +24,7 @@ const SAMPLE = [
   { id: 4, createdAt: '2026-10-16T09:41:00Z', actorId: STAFF, actorRole: 'staff', action: 'insert', tableName: 'customers', recordId: '5', recordLabel: 'Customer #5', oldData: null,
     newData: { name: '[personal data]', mobile: '[personal data]', email: '[personal data]', preferred_channel: 'online' } },
   { id: 5, createdAt: '2026-10-17T05:00:00Z', actorId: OWNER, actorRole: 'owner', action: 'void', tableName: 'sales', recordId: '3', recordLabel: 'S-2026-000003',
-    oldData: { status: 'completed', void_reason: null }, newData: { status: 'voided', void_reason: 'Customer cancelled the order' } },
+    oldData: { status: 'completed', void_reason: null, voided_by: null }, newData: { status: 'voided', void_reason: 'Customer cancelled the order', voided_by: OWNER } },
   { id: 6, createdAt: '2026-10-20T06:30:00Z', actorId: OWNER, actorRole: 'owner', action: 'deactivate', tableName: 'profiles', recordId: 'sample-staff-3', recordLabel: 'Paolo Reyes',
     oldData: { is_active: true }, newData: { is_active: false } },
   { id: 7, createdAt: '2026-10-22T02:15:00Z', actorId: OWNER, actorRole: 'owner', action: 'export', tableName: 'customers', recordId: '2', recordLabel: 'Customer #2', oldData: null,

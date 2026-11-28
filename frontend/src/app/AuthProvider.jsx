@@ -5,14 +5,21 @@
 // its own; the role here only decides what the screens show.
 //
 // Sample-data mode: there is no sign-in and the app behaves as the Owner, as before.
+//
+// NFR-4: a signed-in user is signed out after IDLE_MINUTES without activity (idleLogout.js),
+// and the sign-in page says why. Repeated sign-in attempts are limited per network address by
+// Supabase Auth's token-endpoint rate limit (supabase/config.toml, [auth.rate_limit] token_refresh).
 import { useEffect, useState } from 'react'
 import { supabase as defaultClient } from '../lib/supabase.js'
-import { AuthContext, SAMPLE_AUTH } from './auth.js'
+import { AuthContext, SAMPLE_AUTH, signInMessage } from './auth.js'
+import { IDLE_MINUTES, idleNotice, watchIdle } from './idleLogout.js'
 
-export function AuthProvider({ client = defaultClient, children }) {
+export function AuthProvider({ client = defaultClient, idleMs = IDLE_MINUTES * 60_000, children }) {
   const [state, setState] = useState(
     client ? { status: 'loading', isSample: false, user: null, role: null, fullName: '', error: '' } : SAMPLE_AUTH,
   )
+  // Why the user was signed out, shown on the sign-in page.
+  const [notice, setNotice] = useState('')
 
   useEffect(() => {
     if (!client) return undefined
@@ -50,10 +57,22 @@ export function AuthProvider({ client = defaultClient, children }) {
     }
   }, [client])
 
+  useEffect(() => {
+    if (!client || state.status !== 'signed-in') return undefined
+    return watchIdle({
+      timeoutMs: idleMs,
+      onIdle: () => {
+        setNotice(idleNotice(idleMs / 60_000))
+        client.auth.signOut()
+      },
+    })
+  }, [client, state.status, idleMs])
+
   async function signIn(email, password) {
+    setNotice('')
     const { error } = await client.auth.signInWithPassword({ email: email.trim(), password })
     if (error) {
-      throw new Error(error.message === 'Invalid login credentials' ? 'Wrong e-mail or password.' : error.message)
+      throw new Error(signInMessage(error))
     }
   }
 
@@ -61,5 +80,5 @@ export function AuthProvider({ client = defaultClient, children }) {
     if (client) await client.auth.signOut()
   }
 
-  return <AuthContext.Provider value={{ ...state, signIn, signOut }}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{ ...state, notice, signIn, signOut }}>{children}</AuthContext.Provider>
 }

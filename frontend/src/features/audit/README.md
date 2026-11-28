@@ -12,7 +12,7 @@
 
 ## What the screen does
 
-Owner only (Staff see a short message; the database returns nothing to them anyway). Newest entries first, 100 at a time with **Show older entries**. Filters: area, kind of action, who did it, and a date range in Philippine time. Each entry shows the before → after values of what changed.
+Owner only (Staff see a short message; the database returns nothing to them anyway). Newest entries first, 100 at a time with **Show older entries**. Filters: area, kind of action, who did it, and a date range in Philippine time. Each entry shows the before → after values of what changed. Columns that hold an account, such as **Voided by**, show the person's name. Paging is covered by `AuditLogPage.paging.test.jsx` and `auditApi.database.test.js`, since staging has fewer than 100 entries.
 
 ## Files
 

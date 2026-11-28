@@ -10,7 +10,7 @@
   - No e-mail is involved.
   - All of this goes through the `admin-users` Edge Function, so the service-role key never reaches the browser.
 - **FR-16 Administrative data management:** only the Owner can make privileged deletions. Deleting an account keeps the identity needed for past sales and audit entries.
-- **NFR-4 Session management:** client-side idle logout; failed sign-ins limited by a `login` Edge Function (Supabase Free has no password-verification hook).
+- **NFR-4 Session management:** client-side idle logout (`src/app/idleLogout.js`); failed sign-ins limited per network address by Supabase Auth's rate limit.
 
 ## What the screen does
 
@@ -33,4 +33,10 @@
 
 ## Still to do
 
-- NFR-4: idle logout and the `login` lockout function.
+- NFR-4 per-account lockout, deferred (decided 26 Nov 2026). The plan was a `login` Edge Function that counts failed attempts per account. It isn't built, because the publishable key lets anyone call Supabase Auth's sign-in endpoint directly, so a lockout in our own function would be easy to go around. What limits sign-in now is Supabase's per-address rate limit on the token endpoint, which password sign-ins go through: 150 requests per 5 minutes by default, shared with session refreshes (Dashboard → Authentication → Rate limits, "token refreshes"; `[auth.rate_limit] token_refresh` locally). With only a few accounts it can safely be lowered, for example to 30. The sign-in page explains when the limit is reached. A real per-account lockout needs Supabase's paid auth hooks or a captcha.
+
+## Idle logout (NFR-4)
+
+- After 30 minutes without a key press, click, touch or scroll in any open tab, the app signs the user out and the sign-in page says why. Activity in one tab keeps the others signed in (shared through `localStorage`).
+- Change the period with `VITE_IDLE_TIMEOUT_MINUTES` in `frontend/.env.local` (and in the hosting settings for the deployed site).
+- Anything typed but not yet saved (for example a half-entered sale) is lost when the user is signed out.

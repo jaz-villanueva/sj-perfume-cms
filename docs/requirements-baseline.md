@@ -59,7 +59,7 @@ These sit on top of the SRS; the SRS leaves stack and hosting open (§11).
 | NFR-1 | Performance | Common searches return in ≤ 3 s on the pilot data; slow operations show progress. |
 | NFR-2 | Data integrity | Database constraints and unique identifiers; stock balances follow the movement ledger. |
 | NFR-3 | Security | Supabase Auth stores salted bcrypt hashes; HTTPS through Cloudflare and Supabase; access control enforced in Postgres. |
-| NFR-4 | Session management | Client-side idle logout; failed sign-ins limited by the `login` Edge Function. |
+| NFR-4 | Session management | Client-side idle logout after 30 minutes without activity in any tab (`VITE_IDLE_TIMEOUT_MINUTES`). Failed sign-ins limited per network address by Supabase Auth's token-endpoint rate limit (150 requests per 5 minutes by default, shared with session refreshes; can be lowered). Per-account lockout is deferred: see `frontend/src/features/users/README.md`. |
 | NFR-5 | Privacy (RA 10173) | Personal data visible to authorized users only; consent recorded; anonymised where history must be kept. |
 | NFR-6 | Usability | Clear labels and consistent workflows; minimal duplicate entry. |
 | NFR-7 | Auditability | Audit trail (FR-17); destructive actions need confirmation and the right role. |

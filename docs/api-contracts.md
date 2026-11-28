@@ -33,13 +33,15 @@ The "API" is Supabase:
 | `audit_log` table | Shared | Audit log UI (Owner) | FR-17. Written by triggers only; Owner read-only; append-only |
 | `import_batch(kind, rows)` | Member 3 | Imports UI | Validates every row, then commits the valid rows in one transaction |
 | `public_catalog` view (`GET /rest/v1/public_catalog`) | Member 1 | Public catalog page (no login) | Approved product fields + availability label; readable by `anon` with the publishable key only |
-| report RPCs (`sales_summary`, `trend_series`, ...) | Member 3 | Reports, trends, dashboard | Owner-only aggregates |
+| `trend_series(p_weeks, p_months)`, `sales_summary(p_days)` | Member 3, moved to migrations by Member 2 | Trends, Reports | FR-11. Owner-only peso totals (see Dashboard below). Further report RPCs stay Owner-only |
 
 ### Dashboard (FR-11, Member 3)
 
 The dashboard calls these once the sample-data switch is off (`frontend/src/features/dashboard/dashboardApi.js`). They depend on the products, stock and sales tables from #1–#3.
 
-- `dashboard_summary(p_days int, p_chart_days int) returns jsonb` (Owner; a reduced version for Staff once roles exist). `p_days = 0` means all time. Voided sales never count. Returns:
+Who sees what (decided 26 Nov 2026, blocker B2): peso totals are Owner-only in the database, not only in the browser. Staff still read individual sales and sale lines, because the Sales list and the customer and reseller sales histories (FR-7, FR-8) need them.
+
+- `dashboard_summary(p_days int, p_chart_days int) returns jsonb` (**Owner only**; Staff get error `42501` with the hint "Only the Owner can see sales totals."). `p_days = 0` means all time. Voided sales never count. Returns:
 
   ```json
   {
@@ -52,6 +54,34 @@ The dashboard calls these once the sample-data switch is off (`frontend/src/feat
   ```
 
   `daily` lists only days with sales, in PHT, for the last `p_chart_days` days; the app fills the empty days. Money is `numeric(12,2)` returned as strings.
+- `staff_dashboard_summary(p_days int, p_chart_days int) returns jsonb` (Owner and Staff). Same periods and rules as `dashboard_summary`, but counts and units only: no revenue or average sale, and top buyers by number of sales. `dashboardApi.getDashboard` reads it for Staff (pass `role`, or it falls back after a `42501` from `dashboard_summary`) and returns the dashboard object with every money field `null`. Returns:
+
+  ```json
+  {
+    "summary":      { "sales_count": 3, "units": 18 },
+    "by_channel":   [{ "channel": "walk_in", "sales_count": 1 }],
+    "daily":        [{ "day": "2026-10-14", "sales_count": 1, "units": 2 }],
+    "top_products": [{ "product_id": 4, "sku": "SJ-000104", "name": "Citrus Bloom Body Mist", "units": 12 }],
+    "top_buyers":   [{ "kind": "reseller", "id": 1, "name": "Scents by Mia", "sales_count": 1 }]
+  }
+  ```
+- `trend_series(p_weeks int default 52, p_months int default 6) returns jsonb` (**Owner only**; Staff get `42501`). Completed sales per week (Monday start) and per calendar month, in PHT, ending with the current week and month. Every week and month is listed, with zeros when there were no sales. Returns:
+
+  ```json
+  {
+    "weekly":  [{ "week_start": "2026-11-23", "sales_count": 3, "units": 18, "revenue": "9150.00" }],
+    "monthly": [{ "month_start": "2026-11-01", "sales_count": 3, "units": 18, "revenue": "9150.00" }]
+  }
+  ```
+- `sales_summary(p_days int default 0) returns jsonb` (**Owner only**; Staff get `42501`). Totals, sales by channel and product performance for the last `p_days` days (`0` = all time), with the same period rule as the dashboard. Channels with no sales are left out; products are listed by units, then revenue. Returns:
+
+  ```json
+  {
+    "totals":     { "sales_count": 3, "revenue": "9150.00", "units": 18 },
+    "by_channel": [{ "channel": "walk_in", "sales_count": 1, "revenue": "850.00" }],
+    "by_product": [{ "product_id": 4, "sku": "SJ-000104", "name": "Citrus Bloom Body Mist", "units": 12, "revenue": "3500.00" }]
+  }
+  ```
 - `low_stock` view: `id, sku, name, on_hand, reorder_level` for active products with `on_hand <= reorder_level` (FR-6). Readable by Owner and Staff.
 
 Detailed payload schemas are added here in the pull request that implements each function. The OpenAPI 3 document required by NFR-12 is generated from this file at the end of the project.
