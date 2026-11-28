@@ -5,7 +5,7 @@ import { IMPORT_TYPES, analyzeImport, checkHeader, csvCell, csvDataUrl, errorRep
 const PRODUCTS = IMPORT_TYPES.products
 const CUSTOMERS = IMPORT_TYPES.customers
 const PRODUCT_HEADER = 'sku,name,brand,scent_family,size_ml,retail_price,reseller_price,reorder_level,description'
-const CUSTOMER_HEADER = 'name,mobile,email,address,preferred_channel'
+const CUSTOMER_HEADER = 'name,mobile,email,address,preferred_channel,consent,consent_date'
 const GOOD = 'TEST-001,Test Bloom,Test Brand,Floral,50,850.00,600.00,5,Synthetic row'
 const csv = (header, ...lines) => [header, ...lines].join('\n')
 const productCsv = (...lines) => csv(PRODUCT_HEADER, ...lines)
@@ -120,12 +120,12 @@ describe('required fields and values', () => {
     const result = analyzeImport(
       CUSTOMERS,
       customerCsv(
-        'Ana Reyes,0917 123 4567,ana@example.com,Malate,walk_in',
-        'Carlo Mendoza,12345,,,online',
-        'Bea Santos,09223334444,bea-at-example,,online',
-        'Diego Ramos,09335556666,,,reseller',
-        'Ella Cruz,09457778888,,,Online',
-        'Faye Lim,+63 917 000 1111,,,walk_in',
+        'Ana Reyes,0917 123 4567,ana@example.com,Malate,walk_in,yes,',
+        'Carlo Mendoza,12345,,,online,yes,',
+        'Bea Santos,09223334444,bea-at-example,,online,yes,',
+        'Diego Ramos,09335556666,,,reseller,yes,',
+        'Ella Cruz,09457778888,,,Online,yes,',
+        'Faye Lim,+63 917 000 1111,,,walk_in,yes,',
       ),
       [],
     )
@@ -137,6 +137,49 @@ describe('required fields and values', () => {
     expect(result.rows[3].errors).toEqual(['preferred_channel must be walk_in or online.'])
     expect(result.rows[4].clean.preferred_channel).toBe('online')
     expect(result.rows[5].clean.mobile).toBe('09170001111')
+  })
+
+  it('imports a customer only when consent is yes (B3)', () => {
+    const result = analyzeImport(
+      CUSTOMERS,
+      customerCsv(
+        'Ana Reyes,09171234567,,,walk_in,yes,2026-10-04',
+        'Carlo Mendoza,09181112222,,,online,YES,',
+        'Bea Santos,09223334444,,,online,no,',
+        'Diego Ramos,09335556666,,,walk_in,,',
+        'Ella Cruz,09457778888,,,online,maybe,',
+      ),
+      [],
+    )
+    expect(result.rows.map((row) => row.status)).toEqual(['valid', 'valid', 'error', 'error', 'error'])
+    expect(result.rows[2].errors).toEqual([
+      "consent is no: this customer hasn't agreed to the privacy notice, so they can't be imported. Get their agreement, then add them on the Customers screen.",
+    ])
+    expect(result.rows[3].errors).toEqual(['consent is required.'])
+    expect(result.rows[4].errors).toEqual(['consent must be yes or no.'])
+    expect(result.rows[0].clean.consent_at).toBe('2026-10-04T00:00:00+08:00')
+    expect(result.rows[1].clean.consent_at).toBeNull()
+  })
+
+  it('checks the consent date (B3)', () => {
+    const result = analyzeImport(
+      CUSTOMERS,
+      customerCsv(
+        'Ana Reyes,09171234567,,,walk_in,yes,04/10/2026',
+        'Carlo Mendoza,09181112222,,,online,yes,2026-02-30',
+        'Bea Santos,09223334444,,,online,yes,2999-01-01',
+      ),
+      [],
+    )
+    expect(result.rows[0].errors).toEqual(['consent_date must be a date written as YYYY-MM-DD, for example 2026-10-14, or left blank.'])
+    expect(result.rows[1].errors).toEqual(['consent_date must be a date written as YYYY-MM-DD, for example 2026-10-14, or left blank.'])
+    expect(result.rows[2].errors).toEqual(['consent_date must not be in the future.'])
+  })
+
+  it('refuses a customer file without the consent column (B3)', () => {
+    const result = analyzeImport(CUSTOMERS, 'name,mobile,email,address,preferred_channel\r\nAna Reyes,09171234567,,,walk_in\r\n', [])
+    expect(result.header.ok).toBe(false)
+    expect(result.header.missingRequired).toEqual(['consent'])
   })
 
   it('stores the normalised values that a commit would use, only for valid rows', () => {
@@ -176,9 +219,9 @@ describe('duplicates', () => {
     const result = analyzeImport(
       CUSTOMERS,
       customerCsv(
-        'Ana Reyes,+63 917 123 0000,,,walk_in',
-        'Carlo Mendoza,0917-000-1111,,,online',
-        'Bea Santos,639170001111,,,online',
+        'Ana Reyes,+63 917 123 0000,,,walk_in,yes,',
+        'Carlo Mendoza,0917-000-1111,,,online,yes,',
+        'Bea Santos,639170001111,,,online,yes,',
       ),
       EXISTING_CUSTOMERS,
     )
