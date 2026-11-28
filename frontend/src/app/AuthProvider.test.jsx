@@ -6,7 +6,7 @@ import { AuthProvider } from './AuthProvider.jsx'
 import SalesPage from '../features/sales/SalesPage.jsx'
 
 // A stand-in for the Supabase client with just the calls the AuthProvider makes.
-function fakeClient({ session = null, profile = null, signInError = null } = {}) {
+function fakeClient({ session = null, profile = null, signInError = null, signInStatus = 400 } = {}) {
   let listener = null
   const client = {
     auth: {
@@ -16,7 +16,7 @@ function fakeClient({ session = null, profile = null, signInError = null } = {})
         return { data: { subscription: { unsubscribe() {} } } }
       },
       signInWithPassword: async () => {
-        if (signInError) return { error: { message: signInError } }
+        if (signInError) return { error: { message: signInError, status: signInStatus } }
         session = { user: { id: 'user-1' } }
         listener?.('SIGNED_IN', session)
         return { error: null }
@@ -32,10 +32,10 @@ function fakeClient({ session = null, profile = null, signInError = null } = {})
   return client
 }
 
-function renderApp(client, path = '/products') {
+function renderApp(client, path = '/products', idleMs) {
   render(
     <MemoryRouter initialEntries={[path]}>
-      <AuthProvider client={client}>
+      <AuthProvider client={client} idleMs={idleMs}>
         <App />
       </AuthProvider>
     </MemoryRouter>,
@@ -67,6 +67,40 @@ describe('sign-in (database mode)', () => {
     expect(await screen.findByRole('navigation', { name: 'Main' })).toBeInTheDocument()
     expect(screen.getByText('Staff')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
+  })
+
+  it('explains when Supabase limits repeated sign-in attempts (NFR-4)', async () => {
+    renderApp(fakeClient({ signInError: 'Request rate limit reached', signInStatus: 429 }))
+    const form = await screen.findByRole('form', { name: 'Sign in' })
+    fireEvent.change(within(form).getByLabelText('E-mail'), { target: { value: 'staff@example.com' } })
+    fireEvent.change(within(form).getByLabelText('Password'), { target: { value: 'guess' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Sign in' }))
+    expect(
+      await screen.findByText('Too many sign-in attempts from this network. Wait 5 minutes, then try again.'),
+    ).toBeInTheDocument()
+  })
+
+  it('explains when a deactivated account tries to sign in', async () => {
+    renderApp(fakeClient({ signInError: 'User is banned' }))
+    const form = await screen.findByRole('form', { name: 'Sign in' })
+    fireEvent.change(within(form).getByLabelText('E-mail'), { target: { value: 'former@example.com' } })
+    fireEvent.change(within(form).getByLabelText('Password'), { target: { value: 'right-password' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Sign in' }))
+    expect(await screen.findByText('This account is deactivated. Ask the Owner to reactivate it.')).toBeInTheDocument()
+  })
+
+  it('signs an idle user out and says why (NFR-4)', async () => {
+    const client = fakeClient({
+      session: { user: { id: 'user-1' } },
+      profile: { full_name: 'Test Staff', role: 'staff', is_active: true },
+    })
+    // A short idle period so the test runs quickly; the app uses IDLE_MINUTES.
+    renderApp(client, '/products', 300)
+    expect(await screen.findByRole('navigation', { name: 'Main' })).toBeInTheDocument()
+    expect(
+      await screen.findByText('You were signed out after 1 minute without activity.', {}, { timeout: 3000 }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('form', { name: 'Sign in' })).toBeInTheDocument()
   })
 
   it('blocks a deactivated account', async () => {

@@ -7,7 +7,7 @@ import { useAuth } from './auth.js'
 // CMS authentication for Owner and Staff.
 // Guests may browse the public Catalog without signing in.
 export default function LoginPage() {
-  const { status, signIn, signOut } = useAuth()
+  const { status, notice, signIn, signOut } = useAuth()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -83,6 +83,12 @@ export default function LoginPage() {
           Sign in to access the SJ Perfume Trading
           Management System.
         </p>
+
+        {notice && (
+          <p role="status" className="login-notice">
+            {notice}
+          </p>
+        )}
 
         <form onSubmit={handleSubmit} aria-label="Sign in">
           <label>

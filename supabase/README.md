@@ -12,7 +12,7 @@ The database is the backend. Business rules live here, not in the browser:
 |---|---|
 | `config.toml` | Local stack settings. Public sign-ups are off; the Owner creates accounts in the app. |
 | `migrations/` | Schema changes, one file per change, created with `supabase migration new <name>`. |
-| `functions/` | Edge Functions that need the service-role key (`admin-users`, `login`, `health`). |
+| `functions/` | Edge Functions that need the service-role key (`admin-users`, `health`). |
 | `tests/database/` | pgTAP tests, run with `supabase test db`. |
 | `seed.sql` | Synthetic seed data for local development. |
 

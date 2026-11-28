@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dashboardApi, fromSummaryRow } from './dashboardApi.js'
+import { dashboardApi, fromStaffSummaryRow, fromSummaryRow } from './dashboardApi.js'
 
 const NOW = new Date(2026, 9, 24, 15)
 
@@ -32,5 +32,24 @@ describe('fromSummaryRow', () => {
     expect(data.daily[6]).toMatchObject({ key: '2026-10-24', revenue: 1500.5, salesCount: 2 })
     expect(data.daily[0]).toMatchObject({ revenue: 0, salesCount: 0 })
     expect(data.topBuyers[0].key).toBe('customer:7')
+  })
+})
+
+describe('fromStaffSummaryRow (B2)', () => {
+  it('maps the Staff summary with every money field empty', () => {
+    const row = {
+      summary: { sales_count: 2, units: 3 },
+      by_channel: [{ channel: 'walk_in', sales_count: 2 }],
+      daily: [{ day: '2026-10-24', sales_count: 2, units: 3 }],
+      top_products: [{ product_id: 1, sku: 'SJ-000101', name: 'Rose', units: 3 }],
+      top_buyers: [{ kind: 'customer', id: 7, name: 'Ana Reyes', sales_count: 2 }],
+    }
+    const data = fromStaffSummaryRow(row, 7, NOW)
+    expect(data.summary).toEqual({ revenue: null, salesCount: 2, units: 3, averageSale: null })
+    expect(data.byChannel[0]).toEqual({ channel: 'walk_in', label: 'Walk-in', revenue: null, salesCount: 2 })
+    expect(data.daily).toHaveLength(7)
+    expect(data.daily[6]).toMatchObject({ key: '2026-10-24', revenue: null, salesCount: 2 })
+    expect(data.topProducts[0]).toMatchObject({ units: 3, revenue: null })
+    expect(data.topBuyers[0]).toMatchObject({ key: 'customer:7', salesCount: 2, revenue: null })
   })
 })
