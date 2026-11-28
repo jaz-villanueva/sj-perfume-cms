@@ -27,7 +27,7 @@ The page checks a CSV file against a template. It does not save anything yet (se
 Each template column has its own rules. The full list is in `importUtils.js` (`IMPORT_TYPES`) and is shown on the page.
 
 - **Products:** sku, name, brand, scent_family, size_ml, retail_price, reseller_price and reorder_level are required. size_ml is a whole number above 0. Prices are 0 or more with at most 2 decimals. reorder_level is a whole number, 0 or more. description is optional, up to 1000 characters.
-- **Customers:** name, mobile and preferred_channel are required. Mobile numbers are 11 digits starting with 09; `+63`, spaces and dashes are accepted. preferred_channel is `walk_in` or `online`. email is optional but must be valid when filled in.
+- **Customers:** name, mobile, preferred_channel and consent are required. Mobile numbers are 11 digits starting with 09; `+63`, spaces and dashes are accepted. preferred_channel is `walk_in` or `online`. email is optional but must be valid when filled in. consent is `yes` or `no`; consent_date is optional (`YYYY-MM-DD`, not in the future).
 
 Decisions:
 
@@ -48,12 +48,12 @@ Decisions:
 
 - The planned write path is `import_batch(kind, rows)` in `docs/api-contracts.md`. It validates every row and commits only the valid rows in one transaction. It is not written yet, and `import_batches` / `import_row_errors` are not in the migrations.
 - `COMMIT_AVAILABLE` in `ImportsPage.jsx` is `false`, so the commit button stays disabled. Switch it on only together with the write path. Each valid row already carries its normalised values (`clean` in `analyzeImport`) for that path.
-- **Customers need a decision before they can be committed.** The customer template has no consent column, but `customers.consent_at` is NOT NULL and the Customers form blocks a save without consent. The team needs to decide how imported customers record consent (for example, a consent column on the template, or a batch-level consent note with a date).
+- **Consent for imported customers (blocker B3, decided 28 Nov 2026).** The customer template has `consent` and `consent_date` columns. Only rows with `consent` = yes are valid; a `no` row is rejected with a message to add that customer on the Customers screen once they agree. Each valid row's `clean.consent_at` is the consent date at midnight Philippine time, or `null` when the date is blank. When the commit path is built, a `null` consent date becomes the import time, and the page should ask the Owner to confirm that these customers agreed. This matches the Customers form and `customers.consent_at` (NOT NULL).
 
 ## Still to do
 
 - The commit path (`import_batch`) and its batch and error tables.
-- Consent for imported customers (see above).
+- The historical sales template. A sale whose customer was rejected for consent is imported without a customer (walk-in or online), so totals and forecasts stay complete.
 - Templates for resellers, inventory and historical sales (FR-13). Only products and customers are built.
 
 ## Notes
