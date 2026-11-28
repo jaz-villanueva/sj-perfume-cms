@@ -1,0 +1,40 @@
+name: Nightly forecast
+
+# Nightly forecast (FR-14, FR-15): reads weekly sales and stock from the database, runs the forecast pipeline,
+# and stores the run in the forecast tables. It only suggests restocking; nothing is ordered.
+# Nothing runs until the repository variable FORECAST_ENABLED is set to 'true' and the forecast tables are in the
+# database (supabase/drafts/forecast_tables.sql, once approved and moved to supabase/migrations).
+
+on:
+  schedule:
+    - cron: '0 19 * * *' # 03:00 in the Philippines (UTC+8), every night
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forecast
+  cancel-in-progress: false
+
+jobs:
+  forecast:
+    name: Run the forecast and store it
+    if: vars.FORECAST_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: forecasting
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: forecasting/pyproject.toml
+      - run: pip install -e ".[job]"
+      - name: Run the forecast and store the run
+        env:
+          FORECAST_DATABASE_URL: ${{ secrets.FORECAST_DATABASE_URL }}
+        run: python scripts/nightly_forecast.py

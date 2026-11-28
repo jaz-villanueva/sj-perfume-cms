@@ -4,7 +4,7 @@
 
 A Python package that turns weekly sales into an 8-week demand forecast per product, a backtest report, and advisory reorder suggestions. The app only displays the results.
 
-**Current scope:** local CSV files in, local CSV files out. The nightly Supabase read and write and the GitHub Actions workflow are **not built yet** (see [Not built yet](#not-built-yet)). The package does no database I/O and makes no network calls.
+**Current scope:** the package takes CSV files and writes CSV files, and makes no network calls. The nightly job (`scripts/nightly_forecast.py`) wraps it: it reads weekly sales and stock from the database, runs the package, and stores the run. The job is written and tested with a fake connection, but it has not run against a database yet (see [Nightly job](#nightly-job) and [Not built yet](#not-built-yet)).
 
 ## Requirements (SRS v1.2)
 
@@ -162,10 +162,22 @@ These defaults were chosen when building the pipeline. Each one is a single cons
 - **Pooled selection:** the pooled method uses all products' backtest points, including short-history products.
 - **Reorder formula:** provisional (see above).
 
+## Nightly job
+
+`scripts/nightly_forecast.py` runs every night at 03:00 PHT from `.github/workflows/forecast.yml`. It does nothing until the repository variable `FORECAST_ENABLED` is `true`.
+
+1. Reads completed sales per product and Monday week, in Philippine time. The current week is left out, because it is not finished.
+2. Reads units on hand and reorder levels for active products.
+3. Runs the same pipeline as the CSV command above.
+4. Stores the run, its forecast rows, reorder suggestions and backtest results in one transaction (`forecast_runs` and related tables). If the input is rejected, nothing is stored.
+
+Setup (after the tables are approved and migrated): `pip install -e ".[job]"`, then set `FORECAST_DATABASE_URL` to the session-pooler connection string. See [docs/backups.md](../docs/backups.md) for where the connection string comes from.
+
+Exit codes: 0 stored; 2 input or setting rejected (nothing stored); 1 other failure, such as the database being unreachable.
+
 ## Not built yet
 
-- **Database I/O:** the nightly read of weekly sales from Supabase and the write-back of forecasts. The outputs are local CSV files for now.
-- **GitHub Actions workflow:** the nightly job at 03:00 PHT (19:00 UTC). It is not created in this version.
+- **Real results:** the nightly job has not run against a database. Until the client's sales history is loaded, it can only store estimates from whatever sales are in the database.
 - **Final model choice:** pending the client's data review (SRS §5).
 - **Machine-learning candidate:** not implemented.
 - **Shorter horizons** for thin data: the horizon is fixed at 8 weeks.
