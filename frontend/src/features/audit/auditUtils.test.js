@@ -31,6 +31,14 @@ describe('describing entries', () => {
     expect(changes.map((c) => `${c.field}: ${c.to}`)).toEqual(['Channel: Walk-in', 'Items: Audit Perfume × 2', 'Total: ₱1,100.00'])
   })
 
+  it('shows the person, not the account id, for Voided by', () => {
+    const entry = { action: 'void', tableName: 'sales', oldData: { voided_by: null }, newData: { voided_by: 'u-1' } }
+    const names = { 'u-1': 'Shop Owner' }
+    expect(describeChanges(entry, (id) => names[id])).toEqual([{ field: 'Voided by', from: '—', to: 'Shop Owner' }])
+    expect(describeChanges({ ...entry, newData: { voided_by: 'u-9' } }, (id) => names[id])[0].to).toBe('Unknown user')
+    expect(describeChanges(entry)[0].to).toBe('Unknown user')
+  })
+
   it('formats values', () => {
     expect(formatValue(null)).toBe('—')
     expect(formatValue(false)).toBe('No')

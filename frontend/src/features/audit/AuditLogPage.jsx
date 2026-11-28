@@ -62,6 +62,7 @@ function AuditLog() {
   }
 
   const set = (field) => (e) => applyFilters({ ...filters, [field]: e.target.value })
+  const personName = (id) => actors.find((a) => a.id === id)?.fullName
   const actorName = (entry) => {
     if (!entry.actorId) return 'System'
     const name = actors.find((a) => a.id === entry.actorId)?.fullName ?? 'Unknown user'
@@ -133,7 +134,7 @@ function AuditLog() {
                 <td>{areaLabel(entry.tableName)}</td>
                 <td>{actionLabel(entry.action, entry.tableName)}</td>
                 <td>{recordLabel(entry)}</td>
-                <td><Changes entry={entry} /></td>
+                <td><Changes entry={entry} nameOf={personName} /></td>
               </tr>
             ))}
             {!loading && entries.length === 0 && (
@@ -162,8 +163,8 @@ function AuditLog() {
   )
 }
 
-function Changes({ entry }) {
-  const changes = describeChanges(entry)
+function Changes({ entry, nameOf }) {
+  const changes = describeChanges(entry, nameOf)
   if (changes.length === 0) return <span className={styles.muted}>—</span>
   return (
     <ul className={styles.changes}>
