@@ -14,6 +14,7 @@ const configured = {
 describe('supabase client switch', () => {
   afterEach(() => {
     vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
   })
 
   it('uses sample data by default, even when Supabase is configured', async () => {
@@ -31,5 +32,17 @@ describe('supabase client switch', () => {
   it('stays null when sample data is off but Supabase is not configured', async () => {
     const { supabase } = await loadWith({ VITE_USE_SAMPLE_DATA: 'false', VITE_SUPABASE_URL: '', VITE_SUPABASE_PUBLISHABLE_KEY: '' })
     expect(supabase).toBeNull()
+  })
+
+  // DEF-03: with retries on, this read would call fetch four times and wait about 7 seconds (the test would time out).
+  it('shows a failed read at once, without retrying it', async () => {
+    const fetchMock = vi.fn(async () => {
+      throw new TypeError('Failed to fetch')
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const { supabase } = await loadWith({ ...configured, VITE_USE_SAMPLE_DATA: 'false' })
+    const { error } = await supabase.from('public_catalog').select('id')
+    expect(error).toBeTruthy()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 })
