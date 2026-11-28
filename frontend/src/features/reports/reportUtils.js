@@ -35,11 +35,10 @@ export function salesInPeriod(sales, days, now = new Date()) {
 // Voided sales stay in the records but never count toward a report.
 export const countedSales = (sales) => sales.filter((sale) => sale.status !== 'voided')
 
-const unitsIn = (items) => items.reduce((sum, item) => sum + item.quantity, 0)
 // Adds money amounts in centavos, so the result has no floating-point drift.
 const sumMoney = (amounts) => fromCentavos(amounts.reduce((sum, amount) => sum + toCentavos(amount), 0))
 
-// Sales, units and revenue per channel. Every channel is listed, even with no sales.
+// Sales and revenue per channel. Every channel is listed, even with no sales.
 export function salesByChannel(sales) {
   const counted = countedSales(sales)
   const channels = [...new Set([...CHANNELS.map((c) => c.value), ...counted.map((sale) => sale.channel)])]
@@ -49,7 +48,6 @@ export function salesByChannel(sales) {
       channel,
       label: channelLabel(channel),
       salesCount: inChannel.length,
-      units: inChannel.reduce((sum, sale) => sum + unitsIn(sale.items), 0),
       revenue: sumMoney(inChannel.map((sale) => sale.total)),
     }
   })
@@ -57,7 +55,6 @@ export function salesByChannel(sales) {
     rows,
     total: {
       salesCount: rows.reduce((sum, row) => sum + row.salesCount, 0),
-      units: rows.reduce((sum, row) => sum + row.units, 0),
       revenue: sumMoney(rows.map((row) => row.revenue)),
     },
   }
@@ -189,10 +186,10 @@ const money = (amount) => amount.toFixed(2)
 
 export function salesCsv({ rows, total }) {
   return toCsv(
-    ['Channel', 'Sales', 'Units', 'Revenue (PHP)'],
+    ['Channel', 'Sales', 'Revenue (PHP)'],
     [
-      ...rows.map((row) => [row.label, row.salesCount, row.units, money(row.revenue)]),
-      ['Total', total.salesCount, total.units, money(total.revenue)],
+      ...rows.map((row) => [row.label, row.salesCount, money(row.revenue)]),
+      ['Total', total.salesCount, money(total.revenue)],
     ],
   )
 }

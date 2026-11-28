@@ -74,26 +74,26 @@ describe('periodStart and salesInPeriod', () => {
 })
 
 describe('salesByChannel', () => {
-  it('leaves voided sales out of the counts, units and revenue', () => {
+  it('leaves voided sales out of the counts and revenue', () => {
     const { rows, total } = salesByChannel(salesInPeriod(SALES, 7, NOW))
-    expect(rows.map((r) => [r.channel, r.salesCount, r.units, r.revenue])).toEqual([
-      ['walk_in', 1, 1, 850],
-      ['online', 1, 2, 1700.1],
-      ['reseller', 1, 15, 6200],
+    expect(rows.map((r) => [r.channel, r.salesCount, r.revenue])).toEqual([
+      ['walk_in', 1, 850],
+      ['online', 1, 1700.1],
+      ['reseller', 1, 6200],
     ])
-    expect(total).toEqual({ salesCount: 3, units: 18, revenue: 8750.1 }) // 999 from the voided sale is not in here
+    expect(total).toEqual({ salesCount: 3, revenue: 8750.1 }) // 999 from the voided sale is not in here
   })
 
   it('totals the whole records, with exact centavos', () => {
     const { rows, total } = salesByChannel(SALES)
     expect(rows.map((r) => r.revenue)).toEqual([850.3, 2600.1, 6200])
-    expect(total).toEqual({ salesCount: 7, units: 25, revenue: 9650.4 })
+    expect(total).toEqual({ salesCount: 7, revenue: 9650.4 })
   })
 
   it('lists every channel, even when it has no sales', () => {
     const { rows, total } = salesByChannel([])
     expect(rows.map((r) => r.label)).toEqual(['Walk-in', 'Online (Messenger)', 'Reseller'])
-    expect(total).toEqual({ salesCount: 0, units: 0, revenue: 0 })
+    expect(total).toEqual({ salesCount: 0, revenue: 0 })
   })
 
   it('keeps a sale from an unknown channel, so the total still matches the records', () => {
@@ -114,10 +114,9 @@ describe('productPerformance', () => {
     ])
   })
 
-  it('adds up to the same units and revenue as the sales summary', () => {
+  it('adds up to the same revenue as the sales summary', () => {
     const { total } = productPerformance(SALES)
     const channels = salesByChannel(SALES).total
-    expect(total.units).toBe(channels.units)
     expect(total.revenue).toBe(channels.revenue)
   })
 })
@@ -200,11 +199,11 @@ describe('CSV output', () => {
 
   it('writes the channel report with money to two decimals and a total row', () => {
     expect(salesCsv(salesByChannel(SALES))).toBe(
-      'Channel,Sales,Units,Revenue (PHP)\r\n' +
-        'Walk-in,2,4,850.30\r\n' +
-        'Online (Messenger),4,6,2600.10\r\n' +
-        'Reseller,1,15,6200.00\r\n' +
-        'Total,7,25,9650.40\r\n',
+      'Channel,Sales,Revenue (PHP)\r\n' +
+        'Walk-in,2,850.30\r\n' +
+        'Online (Messenger),4,2600.10\r\n' +
+        'Reseller,1,6200.00\r\n' +
+        'Total,7,9650.40\r\n',
     )
   })
 

@@ -1,21 +1,17 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuth } from '../../app/auth.js'
 import { inventoryApi } from '../inventory/inventoryApi.js'
 import { formatPeso } from '../sales/saleUtils.js'
 import { salesApi } from '../sales/salesApi.js'
 import { SALES_LIST_LIMIT } from '../trends/trendsUtils.js'
+import { reportsApi } from './reportsApi.js'
 import {
   REPORT_PERIODS,
-  buyerActivity,
   buyersCsv,
   csvFileName,
-  isSalesListTruncated,
   periodStart,
-  productPerformance,
   productsCsv,
-  salesByChannel,
   salesCsv,
-  salesInPeriod,
   stockCsv,
   stockStatusReport,
 } from './reportUtils.js'
@@ -32,7 +28,7 @@ const describePeriod = (days, now) =>
 
 // Saves a report as a CSV file. The byte-order mark lets Excel read names with non-English letters correctly.
 function downloadCsv(fileName, text) {
-  const blob = new Blob(['\uFEFF', text], { type: 'text/csv;charset=utf-8' })
+  const blob = new Blob(['﻿', text], { type: 'text/csv;charset=utf-8' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
@@ -49,37 +45,43 @@ export default function ReportsPage() {
   const { role } = useAuth()
   const isOwner = role === 'owner'
   const [period, setPeriod] = useState(DEFAULT_PERIOD)
-  const [data, setData] = useState(null) // { sales, inventory, now }; sales stay null unless the Owner loads them
+  const [stock, setStock] = useState(null) // { report, now }
+  const [sales, setSales] = useState(null) // Owner only: { channels, products, buyers, truncated, now }
   const [loadError, setLoadError] = useState('')
 
   useEffect(() => {
     let active = true
-    const sales = isOwner ? salesApi.listSales() : Promise.resolve(null)
-    Promise.all([sales, inventoryApi.listInventory()])
-      .then(([salesList, inventory]) => {
+    inventoryApi
+      .listInventory()
+      .then((inventory) => {
         if (!active) return
-        // One "now" for the whole page, so every figure uses the same day.
-        setData({ sales: salesList, inventory, now: new Date() })
+        setStock({ report: stockStatusReport(inventory), now: new Date() })
+      })
+      .catch((error) => active && setLoadError(`Could not load the reports: ${error.message}`))
+    return () => {
+      active = false
+    }
+  }, [])
+
+  // The Owner's sales reports follow the chosen period.
+  useEffect(() => {
+    if (!isOwner) return undefined
+    let active = true
+    reportsApi
+      .getSalesReport({ days: period })
+      .then((report) => {
+        if (!active) return
+        setSales(report)
         setLoadError('')
       })
       .catch((error) => active && setLoadError(`Could not load the reports: ${error.message}`))
     return () => {
       active = false
     }
-  }, [isOwner])
+  }, [isOwner, period])
 
-  const soldInPeriod = useMemo(
-    () => (isOwner && data?.sales ? salesInPeriod(data.sales, period, data.now) : null),
-    [isOwner, data, period],
-  )
-  const channels = useMemo(() => (soldInPeriod ? salesByChannel(soldInPeriod) : null), [soldInPeriod])
-  const products = useMemo(() => (soldInPeriod ? productPerformance(soldInPeriod) : null), [soldInPeriod])
-  const buyers = useMemo(() => (soldInPeriod ? buyerActivity(soldInPeriod) : null), [soldInPeriod])
-  const stock = useMemo(() => (data ? stockStatusReport(data.inventory) : null), [data])
-
-  const loaded = stock !== null && (!isOwner || channels !== null)
-  const truncated = loaded && isOwner && isSalesListTruncated(data.sales.length, salesApi.isSample)
-  const periodText = loaded ? describePeriod(period, data.now) : ''
+  const loaded = stock !== null && (!isOwner || sales !== null)
+  const periodText = sales ? describePeriod(period, sales.now) : ''
 
   return (
     <section className={styles.page}>
@@ -106,9 +108,9 @@ export default function ReportsPage() {
       </header>
 
       {salesApi.isSample && <p className={styles.note}>Sample data. Not real sales.</p>}
-      {truncated && (
+      {isOwner && sales?.truncated && (
         <p className={styles.note}>
-          Showing the latest {SALES_LIST_LIMIT} sales. Older sales are left out, so the sales reports can be short for older periods.
+          Best customers uses the latest {SALES_LIST_LIMIT} sales, so older buyers may be left out.
         </p>
       )}
       {loadError && <p role="alert" className={styles.error}>{loadError}</p>}
@@ -119,27 +121,27 @@ export default function ReportsPage() {
           {isOwner ? (
             <>
               <SalesByChannel
-                report={channels}
+                report={sales.channels}
                 subtitle={`${periodText}. Cancelled sales are left out.`}
-                onDownload={() => downloadCsv(csvFileName('sales-by-channel', period, data.now), salesCsv(channels))}
+                onDownload={() => downloadCsv(csvFileName('sales-by-channel', period, sales.now), salesCsv(sales.channels))}
               />
               <ProductPerformance
-                report={products}
+                report={sales.products}
                 subtitle={`${periodText}. Money in from each product.`}
-                onDownload={() => downloadCsv(csvFileName('product-performance', period, data.now), productsCsv(products))}
+                onDownload={() => downloadCsv(csvFileName('product-performance', period, sales.now), productsCsv(sales.products))}
               />
               <BuyerActivity
-                report={buyers}
+                report={sales.buyers}
                 subtitle={`${periodText}. Walk-in sales are not listed by name.`}
-                onDownload={() => downloadCsv(csvFileName('customer-reseller-activity', period, data.now), buyersCsv(buyers))}
+                onDownload={() => downloadCsv(csvFileName('customer-reseller-activity', period, sales.now), buyersCsv(sales.buyers))}
               />
             </>
           ) : (
             <p className={styles.muted}>Sales and revenue reports are available to the Owner.</p>
           )}
           <StockStatus
-            report={stock}
-            onDownload={() => downloadCsv(csvFileName('stock-status', null, data.now), stockCsv(stock))}
+            report={stock.report}
+            onDownload={() => downloadCsv(csvFileName('stock-status', null, stock.now), stockCsv(stock.report))}
           />
         </>
       )}
@@ -170,7 +172,6 @@ function SalesByChannel({ report, subtitle, onDownload }) {
           <tr>
             <th scope="col">Channel</th>
             <th scope="col" className={styles.number}>Sales</th>
-            <th scope="col" className={styles.number}>Bottles</th>
             <th scope="col" className={styles.number}>Money in</th>
           </tr>
         </thead>
@@ -179,7 +180,6 @@ function SalesByChannel({ report, subtitle, onDownload }) {
             <tr key={row.channel}>
               <td>{row.label}</td>
               <td className={styles.number}>{count.format(row.salesCount)}</td>
-              <td className={styles.number}>{count.format(row.units)}</td>
               <td className={styles.number}>{formatPeso(row.revenue)}</td>
             </tr>
           ))}
@@ -188,7 +188,6 @@ function SalesByChannel({ report, subtitle, onDownload }) {
           <tr className={styles.totalRow}>
             <th scope="row">Total</th>
             <td className={styles.number}>{count.format(report.total.salesCount)}</td>
-            <td className={styles.number}>{count.format(report.total.units)}</td>
             <td className={styles.number}>{formatPeso(report.total.revenue)}</td>
           </tr>
         </tfoot>

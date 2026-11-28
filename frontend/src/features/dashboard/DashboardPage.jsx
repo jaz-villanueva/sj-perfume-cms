@@ -4,6 +4,7 @@ import { formatPeso } from '../sales/saleUtils.js'
 import ChannelBreakdown from './ChannelBreakdown.jsx'
 import DailySalesChart from './DailySalesChart.jsx'
 import RecentSales from './RecentSales.jsx'
+import RestockList from './RestockList.jsx'
 import StockWatch from './StockWatch.jsx'
 import TopBuyers from './TopBuyers.jsx'
 import TopProducts from './TopProducts.jsx'
@@ -102,10 +103,7 @@ export default function DashboardPage() {
 
           <RecentSales sales={data.recentSales} showRevenue={canSeeRevenue} />
 
-          <div className={`${styles.panel} ${styles.planned}`}>
-            <h2>Restock list</h2>
-            <p>See the Forecast page for what to restock next.</p>
-          </div>
+          <RestockList />
         </>
       )}
     </section>

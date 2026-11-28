@@ -61,6 +61,16 @@ export function weeklyTotals(sales, weeks, now = new Date()) {
   })
 }
 
+// The "usual week" for database mode. `rows` are weekly totals that start AVERAGE_WEEKS - 1 weeks
+// before the first week shown, so each shown week has a full average. Returns the shown weeks only.
+export function withUsualWeek(rows) {
+  return rows.slice(AVERAGE_WEEKS - 1).map((row, i) => {
+    const span = rows.slice(i, i + AVERAGE_WEEKS)
+    const centavos = span.reduce((sum, week) => sum + toCentavos(week.revenue), 0)
+    return { ...row, average: fromCentavos(Math.round(centavos / AVERAGE_WEEKS)) }
+  })
+}
+
 // Calendar months, oldest first, ending with the current month.
 export function monthlyTotals(sales, months = MONTHS_SHOWN, now = new Date()) {
   const monthKey = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}`

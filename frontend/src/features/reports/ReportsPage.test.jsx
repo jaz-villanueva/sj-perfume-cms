@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthContext, SAMPLE_AUTH } from '../../app/auth.js'
 import { resetSampleSales, salesApi } from '../sales/salesApi.js'
@@ -32,7 +32,7 @@ describe('Reports page', () => {
     renderAs('owner')
     // Sample sales: 850 + 7,600 + 700 = 9,150 over 3 sales and 18 bottles.
     const channels = await screen.findByRole('region', { name: 'Where sales came from' })
-    expect(cellsOf(totalRow(channels))).toEqual(['Total', '3', '18', '₱9,150.00'])
+    expect(cellsOf(totalRow(channels))).toEqual(['Total', '3', '₱9,150.00'])
 
     const products = screen.getByRole('region', { name: 'Best sellers' })
     // The product cell also holds the SKU, so compare the number cells only.
@@ -69,15 +69,15 @@ describe('Reports page', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(2026, 9, 24, 15))
     renderAs('owner')
-    const channels = await screen.findByRole('region', { name: 'Where sales came from' })
-    expect(totalRow(channels)).toHaveTextContent('₱9,150.00')
+    const channelsOf = () => screen.getByRole('region', { name: 'Where sales came from' })
+    await waitFor(() => expect(totalRow(channelsOf())).toHaveTextContent('₱9,150.00'))
 
     fireEvent.change(screen.getByLabelText('Show'), { target: { value: '7' } })
-    expect(totalRow(channels)).toHaveTextContent('₱0.00')
+    await waitFor(() => expect(totalRow(channelsOf())).toHaveTextContent('₱0.00'))
     expect(screen.getByText('No products sold in this period.')).toBeInTheDocument()
 
     fireEvent.change(screen.getByLabelText('Show'), { target: { value: '30' } })
-    expect(totalRow(channels)).toHaveTextContent('₱9,150.00')
+    await waitFor(() => expect(totalRow(channelsOf())).toHaveTextContent('₱9,150.00'))
   })
 
   it('downloads a report as a CSV file', async () => {

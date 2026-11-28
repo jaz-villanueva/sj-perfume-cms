@@ -390,16 +390,18 @@
   color: #873a31;
 }
 
-/* ---- features that arrive with later work ---- */
+/* ---- restock list ---- */
 
-.planned {
-  border: 1px dashed #cdc7c0;
-  background: transparent;
+.restockList {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
 }
 
-.planned p {
-  margin: 0.35rem 0 0;
-  color: var(--color-muted);
-  font-size: 0.85rem;
-  font-weight: 300;
+.restockList li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0;
+  border-top: 1px solid #ece8e3;
 }

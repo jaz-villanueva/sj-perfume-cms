@@ -1,16 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useAuth } from '../../app/auth.js'
 import { formatPeso } from '../sales/saleUtils.js'
 import { salesApi } from '../sales/salesApi.js'
 import ColumnChart from './ColumnChart.jsx'
-import {
-  MONTHS_SHOWN,
-  SALES_LIST_LIMIT,
-  WEEK_OPTIONS,
-  monthlyTotals,
-  productUnitsByWeek,
-  productsSold,
-  weeklyTotals,
-} from './trendsUtils.js'
+import { trendsApi } from './trendsApi.js'
+import { SALES_LIST_LIMIT, WEEK_OPTIONS, productUnitsByWeek, productsSold } from './trendsUtils.js'
 import styles from './trends.module.css'
 
 const shortDate = new Intl.DateTimeFormat('en-PH', { month: 'short', day: 'numeric' })
@@ -23,44 +17,63 @@ const bottles = (n) => `${n} ${n === 1 ? 'bottle' : 'bottles'}`
 const DEFAULT_WEEKS = salesApi.isSample ? 52 : 12
 
 export default function TrendsPage() {
+  // Sales totals are for the Owner only (FR-11). Anyone else sees a short note instead.
+  const { role } = useAuth()
+  const isOwner = role === 'owner'
   const [weeks, setWeeks] = useState(DEFAULT_WEEKS)
-  const [data, setData] = useState(null) // { sales, now }, loaded once so every figure uses the same day
+  const [totals, setTotals] = useState(null) // { weekly, monthly } from trendsApi
+  const [sales, setSales] = useState(null) // { list, now } for the one-product chart
   const [loadError, setLoadError] = useState('')
   const [chosenProduct, setChosenProduct] = useState('')
 
   useEffect(() => {
+    if (!isOwner) return undefined
     let active = true
-    salesApi
-      .listSales()
-      .then((sales) => {
+    trendsApi
+      .getTotals({ weeks })
+      .then((result) => {
         if (!active) return
-        setData({ sales, now: new Date() })
+        setTotals(result)
         setLoadError('')
       })
       .catch((error) => active && setLoadError(`Could not load sales: ${error.message}`))
     return () => {
       active = false
     }
-  }, [])
+  }, [isOwner, weeks])
 
-  const weekly = useMemo(() => (data ? weeklyTotals(data.sales, weeks, data.now) : []), [data, weeks])
-  const monthly = useMemo(() => (data ? monthlyTotals(data.sales, MONTHS_SHOWN, data.now) : []), [data])
-  const products = useMemo(() => (data ? productsSold(data.sales, weeks, data.now) : []), [data, weeks])
+  useEffect(() => {
+    if (!isOwner) return undefined
+    let active = true
+    salesApi
+      .listSales()
+      .then((list) => {
+        if (active) setSales({ list, now: new Date() })
+      })
+      .catch((error) => active && setLoadError(`Could not load sales: ${error.message}`))
+    return () => {
+      active = false
+    }
+  }, [isOwner])
+
+  const products = useMemo(() => (sales ? productsSold(sales.list, weeks, sales.now) : []), [sales, weeks])
   const product = products.find((p) => String(p.productId) === chosenProduct) ?? products[0] ?? null
   const productWeeks = useMemo(
-    () => (data && product ? productUnitsByWeek(data.sales, product.productId, weeks, data.now) : []),
-    [data, product, weeks],
+    () => (sales && product ? productUnitsByWeek(sales.list, product.productId, weeks, sales.now) : []),
+    [sales, product, weeks],
   )
-  const truncated = data && !salesApi.isSample && data.sales.length >= SALES_LIST_LIMIT
+  // Only the one-product chart reads the sales list, so only it has the sales limit.
+  const truncated = sales !== null && !salesApi.isSample && sales.list.length >= SALES_LIST_LIMIT
+  const loaded = totals !== null && sales !== null
 
-  const weekItems = weekly.map((week) => ({
+  const weekItems = (totals?.weekly ?? []).map((week) => ({
     key: week.key,
     label: shortDate.format(week.start),
     caption: `Week of ${longDate.format(week.start)}`,
     value: week.revenue,
     average: week.average,
   }))
-  const monthItems = monthly.map((month) => ({
+  const monthItems = (totals?.monthly ?? []).map((month) => ({
     key: month.key,
     label: monthShort.format(month.start),
     caption: monthLong.format(month.start),
@@ -81,24 +94,29 @@ export default function TrendsPage() {
           <h1 className={styles.title}>Sales over time</h1>
           <p className={styles.lead}>How much we sold each week and each month.</p>
         </div>
-        <label className={styles.period}>
-          <span className={styles.eyebrow}>Show</span>
-          <select value={weeks} onChange={(e) => setWeeks(Number(e.target.value))}>
-            {WEEK_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>{option.label}</option>
-            ))}
-          </select>
-        </label>
+        {isOwner && (
+          <label className={styles.period}>
+            <span className={styles.eyebrow}>Show</span>
+            <select value={weeks} onChange={(e) => setWeeks(Number(e.target.value))}>
+              {WEEK_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
+            </select>
+          </label>
+        )}
       </header>
 
       {salesApi.isSample && <p className={styles.sampleNote}>Sample data. Not real sales.</p>}
+      {!isOwner && <p className={styles.muted}>Sales over time is for the Owner.</p>}
       {truncated && (
-        <p className={styles.sampleNote}>Only the latest sales are shown, so the oldest weeks may look low.</p>
+        <p className={styles.sampleNote}>
+          The one-product chart uses the latest {SALES_LIST_LIMIT} sales, so its oldest weeks may look low.
+        </p>
       )}
       {loadError && <p role="alert" className={styles.error}>{loadError}</p>}
-      {!data && !loadError && <p className={styles.muted}>Loading…</p>}
+      {isOwner && !loaded && !loadError && <p className={styles.muted}>Loading…</p>}
 
-      {data && (
+      {isOwner && loaded && (
         <>
           <section className={styles.panel} aria-labelledby="weekly-heading">
             <h2 id="weekly-heading">Sales each week</h2>
