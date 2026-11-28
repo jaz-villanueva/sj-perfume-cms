@@ -40,6 +40,31 @@ const PRODUCT_COLUMNS = [
   },
 ]
 
+// Consent for imported customers (blocker B3, decided 28 Nov 2026). A customer is imported only when the
+// template says they agreed to the privacy notice, as the Customers form requires.
+const CONSENT_ANSWERS = ['yes', 'no']
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
+const todayInManila = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(new Date())
+
+const consentCheck = (value) => {
+  const answer = value.toLowerCase()
+  if (!CONSENT_ANSWERS.includes(answer)) return 'must be yes or no.'
+  if (answer === 'no') {
+    return "is no: this customer hasn't agreed to the privacy notice, so they can't be imported. Get their agreement, then add them on the Customers screen."
+  }
+  return null
+}
+
+// A real calendar date (2026-02-30 is refused), not after today in the Philippines.
+const consentDateCheck = (value) => {
+  const [year, month, day] = value.split('-').map(Number)
+  const date = new Date(Date.UTC(year, month - 1, day))
+  const real = ISO_DATE.test(value) && date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+  if (!real) return 'must be a date written as YYYY-MM-DD, for example 2026-10-14, or left blank.'
+  if (value > todayInManila()) return 'must not be in the future.'
+  return null
+}
+
 const CUSTOMER_COLUMNS = [
   { name: 'name', required: true },
   {
@@ -54,6 +79,8 @@ const CUSTOMER_COLUMNS = [
     required: true,
     check: (value) => (CHANNEL_CODES.includes(value.toLowerCase()) ? null : `must be ${CHANNEL_CODES.join(' or ')}.`),
   },
+  { name: 'consent', required: true, check: consentCheck },
+  { name: 'consent_date', required: false, check: consentDateCheck },
 ]
 
 // keyOf: the value that must be unique (empty when there is none). cleanOf: the values a commit would store.
@@ -101,13 +128,17 @@ export const IMPORT_TYPES = {
       email: values.email || null,
       address: values.address || null,
       preferred_channel: values.preferred_channel.toLowerCase(),
+      // Midnight in the Philippines on the consent date. null: the commit path (not built yet) should use the
+      // import time and ask the Owner to confirm that these customers agreed.
+      consent_at: values.consent_date ? `${values.consent_date}T00:00:00+08:00` : null,
     }),
     rules: [
       'Required: name, mobile and preferred_channel.',
       'mobile is 11 digits starting with 09. Spaces, dashes and +63 are accepted. It must be unique in the file and across existing customers.',
       'preferred_channel is walk_in or online.',
       'email and address are optional. An email must be a valid address when it is filled in.',
-      'Customers also need a privacy consent date before they are saved. This template has no consent column, so committing customers is blocked until the team decides how consent is recorded.',
+      'consent is yes or no: whether the customer agreed to the privacy notice. Only yes rows are imported. A no row is rejected; add that customer on the Customers screen once they agree.',
+      'consent_date is optional, written as YYYY-MM-DD and not in the future. When it is blank, the import date becomes the consent date.',
     ],
   },
 }
