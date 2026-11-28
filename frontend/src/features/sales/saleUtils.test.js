@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isValid, lineTotal, saleTotal, toRecordSalePayload, unitPriceFor, validateSale } from './saleUtils.js'
+import { formatPeso, isValid, lineTotal, saleTotal, toRecordSalePayload, unitPriceFor, validateSale } from './saleUtils.js'
 
 const products = [
   { id: 1, name: 'Rose Velvet', retailPrice: 850, resellerPrice: 680, onHand: 10 },
@@ -21,6 +21,13 @@ describe('prices and totals', () => {
     expect(lineTotal(3, 680)).toBe(2040)
     expect(saleTotal([{ quantity: 1, unitPrice: 0.1 }, { quantity: 1, unitPrice: 0.2 }])).toBe(0.3)
     expect(saleTotal([{ quantity: 3, unitPrice: 850 }, { quantity: 2, unitPrice: 349.99 }])).toBe(3249.98)
+  })
+
+  it('shows a dash for an amount the user is not given, not ₱0.00', () => {
+    expect(formatPeso(null)).toBe('—')
+    expect(formatPeso(undefined)).toBe('—')
+    expect(formatPeso(0)).toBe(formatPeso(0.0))
+    expect(formatPeso(0)).not.toBe('—')
   })
 })
 

@@ -80,6 +80,15 @@ describe('sign-in (database mode)', () => {
     ).toBeInTheDocument()
   })
 
+  it('explains when a deactivated account tries to sign in', async () => {
+    renderApp(fakeClient({ signInError: 'User is banned' }))
+    const form = await screen.findByRole('form', { name: 'Sign in' })
+    fireEvent.change(within(form).getByLabelText('E-mail'), { target: { value: 'former@example.com' } })
+    fireEvent.change(within(form).getByLabelText('Password'), { target: { value: 'right-password' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Sign in' }))
+    expect(await screen.findByText('This account is deactivated. Ask the Owner to reactivate it.')).toBeInTheDocument()
+  })
+
   it('signs an idle user out and says why (NFR-4)', async () => {
     const client = fakeClient({
       session: { user: { id: 'user-1' } },

@@ -6,8 +6,11 @@
 --
 --   dashboard_summary        Owner only. Same result as before.
 --   staff_dashboard_summary  Owner and Staff. Counts and units only, no peso amounts.
---   sales_report             Owner only. Peso totals for any date range, by day, week or month,
---                            for the Reports and Trends screens.
+--   trend_series             Owner only. Weekly and monthly totals for the Trends page.
+--   sales_summary            Owner only. Totals, channels and products for the Reports page.
+--
+-- trend_series and sales_summary are Jaz Villanueva's drafts (supabase/drafts on
+-- feature/sales-trends, 27 Nov 2026), moved here as written, with grants added, and tested.
 --
 -- Staff still read individual sales and sale lines. The Sales list, a customer's sales history
 -- (FR-7) and a reseller's sales history (FR-8) need them, and the SRS lets Staff see those
@@ -139,7 +142,22 @@ begin
                          order by x.units desc, x.name)
           from (select product_id, sku, name, sum(quantity) as units
                   from items group by product_id, sku, name
-                 order by units desc, name limit 5) x), '[]'::jsonb)
+                 order by units desc, name limit 5) x), '[]'::jsonb),
+      'top_buyers', coalesce((
+        select jsonb_agg(jsonb_build_object('kind', x.kind, 'id', x.id, 'name', x.name, 'sales_count', x.n)
+                         order by x.n desc, x.name)
+          from (select b.kind, b.id, b.name, count(*) as n
+                  from (select 'reseller' as kind, r.id, r.business_name as name
+                          from period p
+                          join public.sales sa on sa.id = p.id
+                          join public.resellers r on r.id = sa.reseller_id
+                        union all
+                        select 'customer', c.id, c.name
+                          from period p
+                          join public.sales sa on sa.id = p.id
+                          join public.customers c on c.id = sa.customer_id) b
+                 group by b.kind, b.id, b.name
+                 order by n desc, b.name limit 5) x), '[]'::jsonb)
     )
   );
 end;
@@ -149,93 +167,132 @@ comment on function public.staff_dashboard_summary(integer, integer) is
   'Owner and Staff. Dashboard counts and units without peso amounts.';
 
 -- ---------------------------------------------------------------------------------------------
--- sales_report: Owner only. Completed sales between two dates (inclusive, Philippine time),
--- grouped by day, week (Monday start) or month. Periods with no sales are left out; the app
--- fills them in, as with the dashboard chart.
+-- trend_series and sales_summary: Owner only (Jaz Villanueva's drafts).
 -- ---------------------------------------------------------------------------------------------
-create function public.sales_report(p_from date, p_to date, p_grain text default 'day') returns jsonb
+-- Weekly and monthly totals for the Trends page (api-contracts.md, report RPCs: trend_series).
+-- Returns zero rows for weeks and months with no sales, so the chart has no gaps.
+create function public.trend_series(p_weeks integer default 52, p_months integer default 6)
+returns jsonb
 language plpgsql stable set search_path = '' as $$
 declare
-  v_grain text := lower(coalesce(nullif(btrim(p_grain), ''), 'day'));
+  v_now timestamp := now() at time zone 'Asia/Manila';
+  v_this_week date := date_trunc('week', v_now)::date;
+  v_this_month date := date_trunc('month', v_now)::date;
+  v_weeks integer := greatest(coalesce(p_weeks, 52), 1);
+  v_months integer := greatest(coalesce(p_months, 6), 1);
 begin
   if not public.is_owner() then
-    raise exception 'owner only' using errcode = '42501', hint = 'Only the Owner can see sales reports.';
-  end if;
-  if p_from is null or p_to is null then
-    raise exception 'dates required' using hint = 'Choose a start date and an end date.';
-  end if;
-  if p_from > p_to then
-    raise exception 'invalid range' using hint = 'The start date must be on or before the end date.';
-  end if;
-  if v_grain not in ('day', 'week', 'month') then
-    raise exception 'invalid grain' using hint = 'Group the report by day, week or month.';
+    raise exception 'Only the Owner can read sales trends' using errcode = '42501';
   end if;
 
   return (
-    with sel as (
-      select sa.id, sa.channel, sa.total, (sa.sold_at at time zone 'Asia/Manila')::date as sold_on
-        from public.sales sa
-       where sa.status = 'completed'
-         and sa.sold_at >= (p_from::timestamp at time zone 'Asia/Manila')
-         and sa.sold_at < ((p_to + 1)::timestamp at time zone 'Asia/Manila')
+    with sold as (
+      select (s.sold_at at time zone 'Asia/Manila')::date as sold_on,
+             s.total,
+             coalesce((select sum(i.quantity) from public.sale_items i where i.sale_id = s.id), 0) as units
+        from public.sales s
+       where s.status = 'completed'
     ),
-    items as (
-      select i.sale_id, i.product_id, i.quantity, i.line_total
-        from public.sale_items i
-        join sel s on s.id = i.sale_id
+    weekly as (
+      select date_trunc('week', sold_on)::date as period_start,
+             count(*) as n, sum(units) as units, sum(total) as revenue
+        from sold
+       group by 1
     ),
-    sale_units as (
-      select sale_id, sum(quantity) as units from items group by sale_id
+    monthly as (
+      select date_trunc('month', sold_on)::date as period_start,
+             count(*) as n, sum(units) as units, sum(total) as revenue
+        from sold
+       group by 1
     ),
-    keyed as (
-      select s.*, coalesce(u.units, 0) as units,
-             case v_grain
-               when 'day' then s.sold_on
-               when 'week' then date_trunc('week', s.sold_on)::date
-               else date_trunc('month', s.sold_on)::date
-             end as period_start
-        from sel s
-        left join sale_units u on u.sale_id = s.id
+    week_list as (
+      select g::date as period_start
+        from generate_series(v_this_week - (v_weeks - 1) * 7, v_this_week, interval '7 days') as g
+    ),
+    month_list as (
+      select g::date as period_start
+        from generate_series(v_this_month - make_interval(months => v_months - 1), v_this_month, interval '1 month') as g
     )
     select jsonb_build_object(
-      'from', p_from::text,
-      'to', p_to::text,
-      'grain', v_grain,
-      'totals', (
-        select jsonb_build_object(
-          'revenue', coalesce(sum(total), 0)::numeric(12, 2)::text,
-          'sales_count', count(*),
-          'units', coalesce(sum(units), 0),
-          'average_sale', coalesce(round(avg(total), 2), 0)::numeric(12, 2)::text)
-          from keyed),
-      'periods', coalesce((
-        select jsonb_agg(jsonb_build_object('period_start', x.period_start::text, 'revenue', x.revenue::text,
-                                            'sales_count', x.n, 'units', x.units) order by x.period_start)
-          from (select period_start, sum(total)::numeric(12, 2) as revenue, count(*) as n, sum(units) as units
-                  from keyed group by period_start) x), '[]'::jsonb),
-      'by_channel', (
-        select jsonb_agg(jsonb_build_object('channel', x.channel, 'revenue', x.revenue::text, 'sales_count', x.n) order by x.ord)
-          from (select ch.channel, ch.ord, coalesce(sum(k.total), 0)::numeric(12, 2) as revenue, count(k.id) as n
-                  from (values ('walk_in', 1), ('online', 2), ('reseller', 3)) as ch(channel, ord)
-                  left join keyed k on k.channel = ch.channel
-                 group by ch.channel, ch.ord) x),
-      'by_product', coalesce((
-        select jsonb_agg(jsonb_build_object('product_id', x.product_id, 'sku', x.sku, 'name', x.name,
-                                            'units', x.units, 'revenue', x.revenue::text)
-                         order by x.revenue desc, x.units desc, x.name)
-          from (select i.product_id, p.sku, p.name, sum(i.quantity) as units, sum(i.line_total)::numeric(12, 2) as revenue
-                  from items i join public.products p on p.id = i.product_id
-                 group by i.product_id, p.sku, p.name) x), '[]'::jsonb)
+      'weekly', coalesce((
+        select jsonb_agg(jsonb_build_object(
+                 'week_start', w.period_start::text,
+                 'sales_count', coalesce(t.n, 0),
+                 'units', coalesce(t.units, 0),
+                 'revenue', coalesce(t.revenue, 0)::numeric(12, 2)::text)
+               order by w.period_start)
+          from week_list w left join weekly t on t.period_start = w.period_start
+      ), '[]'::jsonb),
+      'monthly', coalesce((
+        select jsonb_agg(jsonb_build_object(
+                 'month_start', m.period_start::text,
+                 'sales_count', coalesce(t.n, 0),
+                 'units', coalesce(t.units, 0),
+                 'revenue', coalesce(t.revenue, 0)::numeric(12, 2)::text)
+               order by m.period_start)
+          from month_list m left join monthly t on t.period_start = m.period_start
+      ), '[]'::jsonb)
     )
   );
 end;
 $$;
 
-comment on function public.sales_report(date, date, text) is
-  'Owner only. Sales totals for a date range by day, week or month (Reports and Trends).';
+-- Owner-only report totals for the Reports page: totals, sales by channel and product performance
+-- for the last p_days days (0 = all time). Replaces the 200-sale list the page reads in database mode.
+create function public.sales_summary(p_days integer default 0)
+returns jsonb
+language plpgsql stable set search_path = '' as $$
+declare
+  v_today date := (now() at time zone 'Asia/Manila')::date;
+begin
+  if not public.is_owner() then
+    raise exception 'Only the Owner can read sales reports' using errcode = '42501';
+  end if;
+
+  return (
+    with counted as (
+      select s.id, s.channel, s.total
+        from public.sales s
+       where s.status = 'completed'
+         and (coalesce(p_days, 0) = 0 or (s.sold_at at time zone 'Asia/Manila')::date > v_today - p_days)
+    ),
+    items as (
+      select i.product_id, i.quantity, i.line_total
+        from public.sale_items i
+        join counted c on c.id = i.sale_id
+    )
+    select jsonb_build_object(
+      'totals', jsonb_build_object(
+        'sales_count', (select count(*) from counted),
+        'revenue', (select coalesce(sum(total), 0)::numeric(12, 2)::text from counted),
+        'units', (select coalesce(sum(quantity), 0) from items)),
+      'by_channel', coalesce((
+        select jsonb_agg(jsonb_build_object('channel', x.channel, 'sales_count', x.n, 'revenue', x.revenue::text)
+                         order by x.channel)
+          from (select c.channel, count(*) as n, sum(c.total)::numeric(12, 2) as revenue
+                  from counted c group by c.channel) x
+      ), '[]'::jsonb),
+      'by_product', coalesce((
+        select jsonb_agg(jsonb_build_object('product_id', x.product_id, 'sku', x.sku, 'name', x.name,
+                                            'units', x.units, 'revenue', x.revenue::text)
+                         order by x.units desc, x.revenue desc)
+          from (select p.id as product_id, p.sku, p.name,
+                       sum(i.quantity) as units, sum(i.line_total)::numeric(12, 2) as revenue
+                  from items i join public.products p on p.id = i.product_id
+                 group by p.id, p.sku, p.name) x
+      ), '[]'::jsonb)
+    )
+  );
+end;
+$$;
+
+comment on function public.trend_series(integer, integer) is
+  'Owner only. Weekly and monthly sales totals for the Trends page.';
+comment on function public.sales_summary(integer) is
+  'Owner only. Totals, sales by channel and product performance for the Reports page.';
 
 -- Callable by signed-in users only; each function checks the role itself.
-revoke execute on function public.staff_dashboard_summary(integer, integer), public.sales_report(date, date, text)
-  from public, anon;
-grant execute on function public.staff_dashboard_summary(integer, integer), public.sales_report(date, date, text)
-  to authenticated;
+revoke execute on function public.staff_dashboard_summary(integer, integer), public.trend_series(integer, integer),
+  public.sales_summary(integer) from public, anon;
+grant execute on function public.staff_dashboard_summary(integer, integer), public.trend_series(integer, integer),
+  public.sales_summary(integer) to authenticated;

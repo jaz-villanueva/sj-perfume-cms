@@ -24,7 +24,8 @@ export const saleTotal = (lines) =>
   fromCentavos(lines.reduce((sum, l) => sum + l.quantity * toCentavos(l.unitPrice), 0))
 
 const peso = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' })
-export const formatPeso = (amount) => peso.format(amount)
+// null or undefined means the amount isn't available to this user (Staff never get peso totals).
+export const formatPeso = (amount) => (amount == null ? '—' : peso.format(amount))
 
 const dateTime = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', dateStyle: 'medium', timeStyle: 'short' })
 export const formatDateTime = (iso) => dateTime.format(new Date(iso))

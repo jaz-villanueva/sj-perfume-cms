@@ -33,7 +33,7 @@ The "API" is Supabase:
 | `audit_log` table | Shared | Audit log UI (Owner) | FR-17. Written by triggers only; Owner read-only; append-only |
 | `import_batch(kind, rows)` | Member 3 | Imports UI | Validates every row, then commits the valid rows in one transaction |
 | `public_catalog` view (`GET /rest/v1/public_catalog`) | Member 1 | Public catalog page (no login) | Approved product fields + availability label; readable by `anon` with the publishable key only |
-| `sales_report(p_from, p_to, p_grain)` | Member 2 with Member 3 | Reports, trends | FR-11. Owner-only peso totals for a date range by day, week or month (see Dashboard below). Further report RPCs (`trend_series`, ...) stay Owner-only |
+| `trend_series(p_weeks, p_months)`, `sales_summary(p_days)` | Member 3, moved to migrations by Member 2 | Trends, Reports | FR-11. Owner-only peso totals (see Dashboard below). Further report RPCs stay Owner-only |
 
 ### Dashboard (FR-11, Member 3)
 
@@ -54,29 +54,34 @@ Who sees what (decided 26 Nov 2026, blocker B2): peso totals are Owner-only in t
   ```
 
   `daily` lists only days with sales, in PHT, for the last `p_chart_days` days; the app fills the empty days. Money is `numeric(12,2)` returned as strings.
-- `staff_dashboard_summary(p_days int, p_chart_days int) returns jsonb` (Owner and Staff). Same periods and rules as `dashboard_summary`, but counts and units only: no revenue, average sale or top buyers. The Staff dashboard view calls this one. Returns:
+- `staff_dashboard_summary(p_days int, p_chart_days int) returns jsonb` (Owner and Staff). Same periods and rules as `dashboard_summary`, but counts and units only: no revenue or average sale, and top buyers by number of sales. `dashboardApi.getDashboard` reads it for Staff (pass `role`, or it falls back after a `42501` from `dashboard_summary`) and returns the dashboard object with every money field `null`. Returns:
 
   ```json
   {
     "summary":      { "sales_count": 3, "units": 18 },
     "by_channel":   [{ "channel": "walk_in", "sales_count": 1 }],
     "daily":        [{ "day": "2026-10-14", "sales_count": 1, "units": 2 }],
-    "top_products": [{ "product_id": 4, "sku": "SJ-000104", "name": "Citrus Bloom Body Mist", "units": 12 }]
+    "top_products": [{ "product_id": 4, "sku": "SJ-000104", "name": "Citrus Bloom Body Mist", "units": 12 }],
+    "top_buyers":   [{ "kind": "reseller", "id": 1, "name": "Scents by Mia", "sales_count": 1 }]
   }
   ```
-- `sales_report(p_from date, p_to date, p_grain text default 'day') returns jsonb` (**Owner only**). Completed sales from `p_from` to `p_to` inclusive, in PHT, grouped by `day`, `week` (weeks start on Monday) or `month`. Periods with no sales are left out. The first week or month can start before `p_from`, but it only counts sales inside the range. Errors: `42501` for Staff, `invalid range` when `p_from > p_to`, `invalid grain` for anything other than day, week or month. Returns:
+- `trend_series(p_weeks int default 52, p_months int default 6) returns jsonb` (**Owner only**; Staff get `42501`). Completed sales per week (Monday start) and per calendar month, in PHT, ending with the current week and month. Every week and month is listed, with zeros when there were no sales. Returns:
 
   ```json
   {
-    "from": "2026-11-01", "to": "2026-11-30", "grain": "week",
-    "totals":     { "revenue": "9150.00", "sales_count": 3, "units": 18, "average_sale": "3050.00" },
-    "periods":    [{ "period_start": "2026-10-26", "revenue": "850.00", "sales_count": 1, "units": 2 }],
-    "by_channel": [{ "channel": "walk_in", "revenue": "850.00", "sales_count": 1 }],
+    "weekly":  [{ "week_start": "2026-11-23", "sales_count": 3, "units": 18, "revenue": "9150.00" }],
+    "monthly": [{ "month_start": "2026-11-01", "sales_count": 3, "units": 18, "revenue": "9150.00" }]
+  }
+  ```
+- `sales_summary(p_days int default 0) returns jsonb` (**Owner only**; Staff get `42501`). Totals, sales by channel and product performance for the last `p_days` days (`0` = all time), with the same period rule as the dashboard. Channels with no sales are left out; products are listed by units, then revenue. Returns:
+
+  ```json
+  {
+    "totals":     { "sales_count": 3, "revenue": "9150.00", "units": 18 },
+    "by_channel": [{ "channel": "walk_in", "sales_count": 1, "revenue": "850.00" }],
     "by_product": [{ "product_id": 4, "sku": "SJ-000104", "name": "Citrus Bloom Body Mist", "units": 12, "revenue": "3500.00" }]
   }
   ```
-
-  `by_product` lists every product sold in the range, highest revenue first, so a CSV export can use it directly.
 - `low_stock` view: `id, sku, name, on_hand, reorder_level` for active products with `on_hand <= reorder_level` (FR-6). Readable by Owner and Staff.
 
 Detailed payload schemas are added here in the pull request that implements each function. The OpenAPI 3 document required by NFR-12 is generated from this file at the end of the project.
