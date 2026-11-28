@@ -1,0 +1,69 @@
+name: Restore drill
+
+# Weekly restore drill (NFR-8, see docs/backups.md). Downloads the newest backup, decrypts it, restores it into a
+# temporary postgres:17 database, and prints the row counts of the main tables. The drill fails when the backup
+# cannot be restored. Nothing runs until the repository variable BACKUP_ENABLED is set to 'true'.
+
+on:
+  schedule:
+    - cron: '0 20 * * 0' # Monday 04:00 in the Philippines (UTC+8)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  restore:
+    name: Restore the newest backup
+    if: vars.BACKUP_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BUCKET: ${{ vars.BACKUP_BUCKET }}
+      ENDPOINT: ${{ vars.BACKUP_ENDPOINT }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AGE_IDENTITY: ${{ secrets.BACKUP_AGE_IDENTITY }}
+    steps:
+      - name: Install age
+        run: sudo apt-get update && sudo apt-get install -y age
+
+      - name: Start a temporary database
+        run: |
+          docker run -d --name drill --network host -e POSTGRES_PASSWORD=drill postgres:17
+          for i in $(seq 1 30); do
+            docker exec drill pg_isready -U postgres && break
+            sleep 2
+          done
+
+      - name: Download and decrypt the newest backup
+        run: |
+          NEWEST=$(aws s3 ls "s3://$BUCKET/" --endpoint-url "$ENDPOINT" | awk '{print $4}' | sort | tail -n 1)
+          if [ -z "$NEWEST" ]; then
+            echo "No backups found in the bucket."
+            exit 1
+          fi
+          echo "Newest backup: $NEWEST"
+          aws s3 cp "s3://$BUCKET/$NEWEST" backup.pgdump.age --endpoint-url "$ENDPOINT"
+          printf '%s\n' "$AGE_IDENTITY" > identity.txt
+          age --decrypt --identity identity.txt --output dump.pgdump backup.pgdump.age
+          rm -f identity.txt backup.pgdump.age
+
+      - name: Restore into the temporary database
+        run: |
+          docker run --rm --network host -v "$PWD:/restore" -e PGPASSWORD=drill postgres:17 \
+            pg_restore --no-owner --no-privileges --host=localhost --username=postgres --dbname=postgres /restore/dump.pgdump
+
+      - name: Count the main tables
+        run: |
+          docker run --rm --network host -e PGPASSWORD=drill postgres:17 \
+            psql -h localhost -U postgres -d postgres -c "
+              select 'sales' as table_name, count(*) from public.sales
+              union all select 'products', count(*) from public.products
+              union all select 'customers', count(*) from public.customers
+              union all select 'stock_movements', count(*) from public.stock_movements;"
+
+      - name: Remove the temporary database
+        if: always()
+        run: docker rm -f drill || true

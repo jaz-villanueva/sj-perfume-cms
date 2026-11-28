@@ -1,0 +1,54 @@
+name: Backup
+
+# Nightly encrypted database backup (NFR-8, see docs/backups.md). Each run dumps the database with pg_dump
+# (inside the official postgres:17 image), encrypts the dump with age, and uploads it to an S3-compatible
+# bucket. Nothing runs until the repository variable BACKUP_ENABLED is set to 'true'.
+
+on:
+  schedule:
+    - cron: '0 18 * * *' # 02:00 in the Philippines (UTC+8), every night
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Dump, encrypt and upload
+    if: vars.BACKUP_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Install age
+        run: sudo apt-get update && sudo apt-get install -y age
+
+      - name: Dump the database
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+        run: |
+          docker run --rm -e DATABASE_URL -v "$PWD:/backup" postgres:17 \
+            sh -c 'pg_dump --format=custom --no-owner --no-privileges --dbname="$DATABASE_URL" --file=/backup/dump.pgdump'
+
+      - name: Encrypt the dump
+        id: encrypt
+        env:
+          AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+        run: |
+          FILE="sjpt-$(date -u +%Y%m%dT%H%M%SZ).pgdump.age"
+          age --encrypt --recipient "$AGE_RECIPIENT" --output "$FILE" dump.pgdump
+          rm -f dump.pgdump
+          echo "file=$FILE" >> "$GITHUB_OUTPUT"
+
+      - name: Upload to the off-site bucket
+        env:
+          FILE: ${{ steps.encrypt.outputs.file }}
+          BUCKET: ${{ vars.BACKUP_BUCKET }}
+          ENDPOINT: ${{ vars.BACKUP_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: aws s3 cp "$FILE" "s3://$BUCKET/$FILE" --endpoint-url "$ENDPOINT"

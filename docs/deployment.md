@@ -56,11 +56,12 @@ The frontend is a static single-page app served by Cloudflare Workers static ass
 
 ## Backups (NFR-8)
 
-Planned:
+Written, not yet run. The workflows (`backup.yml`, `restore-drill.yml`) do nothing until the Owner adds the
+accounts and secrets and sets `BACKUP_ENABLED`. Setup steps and the uptime check are in [backups.md](backups.md).
 
-- A nightly GitHub Actions job dumps the database through the session pooler.
-- The dump is encrypted with `age` and uploaded to an off-site target (decision D6), with 30-day retention.
-- A weekly restore drill restores the latest dump into a temporary database and checks the row counts.
-- Each run is recorded so the dashboard can warn when the last success is more than 26 h old.
+- A nightly GitHub Actions job dumps the database and encrypts the dump with `age`.
+- The dump is uploaded to an off-site target (decision D6), with 30-day retention.
+- A weekly restore drill restores the latest dump into a temporary database and prints the row counts.
+- Not built yet: recording each run so the dashboard can warn when the last success is more than 26 h old.
 
-**Not yet implemented or tested:** don't rely on backups until the restore drill passes.
+**Not yet tested:** don't rely on backups until the restore drill passes.
