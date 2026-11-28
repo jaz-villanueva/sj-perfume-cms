@@ -20,7 +20,8 @@ export default function RestockList() {
     }
   }, [])
 
-  const connected = result !== null && !result.notConnected
+  // Connected means a forecast run exists, so the list can be read from it.
+  const connected = result !== null && !result.notConnected && !result.empty
   const restock = connected ? result.reorder.filter((row) => row.suggestedOrderUnits > 0).slice(0, SHOWN) : []
 
   return (
@@ -33,6 +34,7 @@ export default function RestockList() {
       {result?.notConnected && (
         <p className={styles.muted}>Not connected yet. It will show here once the database is set up.</p>
       )}
+      {result?.empty && <p className={styles.muted}>No forecast yet. It will show here after the first nightly run.</p>}
       {connected && restock.length === 0 && <p className={styles.muted}>Nothing needs restocking soon.</p>}
       {restock.length > 0 && (
         <ul className={styles.restockList}>

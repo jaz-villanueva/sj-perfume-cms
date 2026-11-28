@@ -41,8 +41,9 @@ export default function ForecastsPage() {
       {data?.notConnected && (
         <p className={styles.note}>Not connected yet. The forecast will show here once the database is set up.</p>
       )}
+      {data?.empty && <p className={styles.note}>No forecast yet. It will show here after the first nightly run.</p>}
       {!data && !loadError && <p className={styles.muted}>Loading…</p>}
-      {data && !data.notConnected && <ForecastReport data={data} />}
+      {data && !data.notConnected && !data.empty && <ForecastReport data={data} />}
     </section>
   )
 }
