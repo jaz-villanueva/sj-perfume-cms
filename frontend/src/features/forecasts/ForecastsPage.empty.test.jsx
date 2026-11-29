@@ -7,10 +7,10 @@ vi.mock('./forecastsApi.js', () => ({
   forecastsApi: { isSample: false, getForecasts: async () => ({ empty: true }) },
 }))
 
-describe('Forecast page before the first nightly run', () => {
+describe('Forecast page before the first forecast is stored', () => {
   it('says no forecast is ready yet, and shows no restock list', async () => {
     render(<ForecastsPage />)
-    expect(await screen.findByText('No forecast yet. It will show here after the first nightly run.')).toBeTruthy()
+    expect(await screen.findByText('No forecast yet. It will appear here after the next daily update.')).toBeTruthy()
     expect(screen.queryByRole('heading', { name: 'Restock list' })).toBeNull()
   })
 })

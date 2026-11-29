@@ -13,21 +13,23 @@
 
 ## What's on it
 
-| Panel | Shows |
-|---|---|
-| Reorder suggestions | Per product: on hand, reorder level, projected stock after the lead time, suggested order, and the reason. Advisory only. |
-| Forecast, next 8 weeks | Estimated units per week, the method used, and a low-confidence flag. Every value is an estimate. |
-| How accurate are these? | The backtest for the method used: WAPE, MASE, and how the method was chosen. |
-| Limitations | The plain-language limitations for each product. |
+The page is the same for every account (Owner and Staff). It shows:
 
-The page shows the generation time and the forecast weeks. The method choice is a default, pending the client's data review (SRS section 5).
+| Part | Shows |
+|---|---|
+| Restock list | One line per product: its name and either "Restock soon" or "OK for now". Advisory only; the Owner decides. |
+| Rough-guess note | A sentence naming any product with few past sales, when there are any. |
+
+The page is deliberately plain. The per-week forecast chart, the backtest figures and the per-product limitations were removed from the page. The data they came from is still stored and available for later.
+
+The method choice is a default, pending the client's data review (SRS section 5).
 
 ## Data
 
 `forecastsApi.js` returns the same shape in both modes.
 
 - **Sample mode** (default, no Supabase client): `forecastSample.json`. It is the output of the forecasting package run on synthetic, seeded history for the five sample products. It is not client data. Rebuild it with `forecasting/scripts/build_sample_forecasts.py`.
-- **Database mode:** the page shows "not connected". The nightly job that writes forecasts to the database is not built, and it needs the client's data first (see `forecasting/README.md`, "Not built yet").
+- **Database mode:** the page reads the latest stored run. If none is stored yet it shows "No forecast yet"; if the database function is missing it shows "The forecast is not available yet." The nightly job (`forecasting/scripts/nightly_forecast.py`) writes each run.
 
 ## Notes
 
