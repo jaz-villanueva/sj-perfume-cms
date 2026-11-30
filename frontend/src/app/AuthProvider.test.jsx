@@ -69,6 +69,29 @@ describe('sign-in (database mode)', () => {
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
   })
 
+  it('leaves the Owner-only pages out of the menu for Staff', async () => {
+    renderApp(fakeClient({ profile: { full_name: 'Test Staff', role: 'staff', is_active: true } }))
+    const form = await screen.findByRole('form', { name: 'Sign in' })
+    fireEvent.change(within(form).getByLabelText('E-mail'), { target: { value: 'staff@example.com' } })
+    fireEvent.change(within(form).getByLabelText('Password'), { target: { value: 'right' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Sign in' }))
+    const nav = await screen.findByRole('navigation', { name: 'Main' })
+    expect(within(nav).getByRole('link', { name: 'Reports' })).toBeInTheDocument()
+    expect(within(nav).queryByRole('link', { name: 'Trends' })).not.toBeInTheDocument()
+    expect(within(nav).queryByRole('link', { name: 'Audit log' })).not.toBeInTheDocument()
+  })
+
+  it('shows the Owner-only pages in the menu to the Owner', async () => {
+    renderApp(fakeClient({ profile: { full_name: 'Test Owner', role: 'owner', is_active: true } }))
+    const form = await screen.findByRole('form', { name: 'Sign in' })
+    fireEvent.change(within(form).getByLabelText('E-mail'), { target: { value: 'owner@example.com' } })
+    fireEvent.change(within(form).getByLabelText('Password'), { target: { value: 'right' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Sign in' }))
+    const nav = await screen.findByRole('navigation', { name: 'Main' })
+    expect(within(nav).getByRole('link', { name: 'Trends' })).toBeInTheDocument()
+    expect(within(nav).getByRole('link', { name: 'Audit log' })).toBeInTheDocument()
+  })
+
   it('explains when Supabase limits repeated sign-in attempts (NFR-4)', async () => {
     renderApp(fakeClient({ signInError: 'Request rate limit reached', signInStatus: 429 }))
     const form = await screen.findByRole('form', { name: 'Sign in' })

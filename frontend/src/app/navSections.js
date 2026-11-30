@@ -9,6 +9,12 @@ export const NAV_SECTIONS = [
   { title: 'Admin', paths: ['/imports', '/users', '/audit'] },
 ]
 
+// A page marked `ownerOnly` in its routes.js is left out of the menu for everyone but the Owner.
+// The page itself still refuses Staff, so this only tidies the menu.
+export function visibleNavItems(items, role) {
+  return items.filter((item) => !item.ownerOnly || role === 'owner')
+}
+
 export function groupNav(items) {
   const listed = new Set(NAV_SECTIONS.flatMap((section) => section.paths))
   const groups = NAV_SECTIONS.map((section) => ({
