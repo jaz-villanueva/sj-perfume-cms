@@ -1,6 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { groupNav } from './navSections.js'
+import { groupNav, visibleNavItems } from './navSections.js'
 import { navItems } from './featureRoutes.js'
+
+describe('visibleNavItems', () => {
+  const items = [
+    { path: '/reports', label: 'Reports' },
+    { path: '/trends', label: 'Trends', ownerOnly: true },
+  ]
+
+  it('leaves Owner-only pages out for Staff', () => {
+    expect(visibleNavItems(items, 'staff').map((item) => item.path)).toEqual(['/reports'])
+  })
+
+  it('shows every page to the Owner', () => {
+    expect(visibleNavItems(items, 'owner')).toEqual(items)
+  })
+})
 
 describe('groupNav', () => {
   it('places every registered page in exactly one group', () => {

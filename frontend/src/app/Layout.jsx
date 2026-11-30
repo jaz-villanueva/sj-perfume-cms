@@ -4,13 +4,12 @@ import logo from '../assets/sj-logo.webp'
 import { Leaves } from '../components/Ornament.jsx'
 import { useAuth } from './auth.js'
 import { navItems } from './featureRoutes.js'
-import { groupNav } from './navSections.js'
-
-const groups = groupNav(navItems)
+import { groupNav, visibleNavItems } from './navSections.js'
 
 export default function Layout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const { isSample, fullName, role, signOut } = useAuth()
+  const groups = groupNav(visibleNavItems(navItems, role))
 
   const navigate = useNavigate()
 
