@@ -5,7 +5,7 @@ import { supabase } from '../../lib/supabase.js'
 import './catalog.css'
 import { Link } from 'react-router'
 import { useAuth } from '../../app/auth.js'
-import ContactForm from '../messages/ContactForm.jsx'
+import CatalogFooter from '../messages/CatalogFooter.jsx'
 
 function getProductImageUrl(photoPath) {
   if (!photoPath || !supabase) {
@@ -151,6 +151,7 @@ export default function CatalogPage() {
   }
 
   return (
+    <>
     <section className="catalog-page">
       <header className="catalog-header">
       {status !== 'signed-in' && (
@@ -320,7 +321,9 @@ export default function CatalogPage() {
         </>
       )}
 
-      <ContactForm />
     </section>
+
+    <CatalogFooter />
+    </>
   )
 }
