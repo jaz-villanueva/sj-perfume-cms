@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase.js'
 import './catalog.css'
 import { Link } from 'react-router'
 import { useAuth } from '../../app/auth.js'
+import ContactForm from '../messages/ContactForm.jsx'
 
 function getProductImageUrl(photoPath) {
   if (!photoPath || !supabase) {
@@ -318,6 +319,8 @@ export default function CatalogPage() {
           )}
         </>
       )}
+
+      <ContactForm />
     </section>
   )
 }

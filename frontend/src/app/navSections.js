@@ -2,7 +2,7 @@
 // decides which group each one appears under. A page not listed here lands in "More".
 export const NAV_SECTIONS = [
   { title: 'Overview', paths: ['/'] },
-  { title: 'Sales', paths: ['/sales', '/customers', '/resellers'] },
+  { title: 'Sales', paths: ['/sales', '/customers', '/resellers', '/messages'] },
   { title: 'Stock', paths: ['/products', '/inventory'] },
   { title: 'Insights', paths: ['/reports', '/trends', '/forecasts'] },
   { title: 'Storefront', paths: ['/catalog'] },
