@@ -1,0 +1,241 @@
+/* Contact form on the public Catalog and the Owner's Messages page. Plain and readable on a phone. */
+
+/* ---- contact form (public Catalog) ---- */
+
+.contact {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 40rem;
+  margin: 3rem auto 0;
+  padding: 1.5rem;
+  border: 1px solid var(--color-border, #d6d1cb);
+  border-radius: 4px;
+  background: var(--color-surface, #fff);
+}
+
+.contact h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.intro {
+  margin: 0;
+  color: var(--color-muted, #5c5650);
+  line-height: 1.5;
+}
+
+.form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.label {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #cfcac4;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--color-text, #111);
+  font: inherit;
+}
+
+.textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.input:focus-visible,
+.select:focus-visible,
+.textarea:focus-visible,
+.button:focus-visible {
+  outline: 2px solid var(--color-text, #111);
+  outline-offset: 2px;
+}
+
+.checkRow {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.checkRow input {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.15rem;
+}
+
+.privacy {
+  margin: 0;
+  color: var(--color-muted, #5c5650);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.button {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0.55rem 1.3rem;
+  border: 1px solid #000;
+  border-radius: 999px;
+  background: #000;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.button.secondary {
+  border-color: var(--color-accent, #b76e79);
+  background: var(--color-surface, #fff);
+  color: var(--color-text, #111);
+}
+
+.fieldError {
+  margin: 0;
+  color: #b42318;
+  font-size: 0.85rem;
+}
+
+.error {
+  margin: 0;
+  color: #b42318;
+}
+
+.success {
+  margin: 0;
+  color: #3d5a2f;
+  font-weight: 500;
+}
+
+/* ---- Owner's Messages page ---- */
+
+.page {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.header {
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--color-border, #d6d1cb);
+}
+
+.band {
+  display: inline-block;
+  margin: 0;
+  padding: 0.2rem 0.5rem 0.2rem 0.74rem;
+  background: #000;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0.55rem 0 0;
+  font-size: 3rem;
+}
+
+.lead {
+  margin: 0;
+  color: var(--color-muted, #5c5650);
+  font-weight: 300;
+}
+
+.note {
+  justify-self: start;
+  margin: 0;
+  padding: 0.3rem 0.95rem;
+  border: 1px solid #d6d1cb;
+  border-radius: 999px;
+  background: var(--color-surface, #fff);
+  color: var(--color-muted, #5c5650);
+  font-size: 0.8rem;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-muted, #5c5650);
+}
+
+.list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  gap: 0.4rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--color-border, #d6d1cb);
+  border-radius: 0.6rem;
+  background: #fff;
+}
+
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.cardName {
+  margin: 0;
+  font-weight: 600;
+}
+
+.meta {
+  margin: 0;
+  color: var(--color-muted, #5c5650);
+  font-size: 0.85rem;
+}
+
+.text {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+.tag {
+  padding: 0.12rem 0.6rem;
+  border-radius: 999px;
+  background: #eef3ea;
+  color: #3d5a2f;
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.tagNew {
+  background: #000;
+  color: #fff;
+}
+
+@media (max-width: 40rem) {
+  .title {
+    font-size: 2.2rem;
+  }
+}
