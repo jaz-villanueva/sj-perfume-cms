@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import ContactForm from './ContactForm.jsx'
+import MessageForm from './MessageForm.jsx'
 import { messagesApi } from './messagesApi.js'
 
 vi.mock('./messagesApi.js', () => ({
@@ -15,13 +15,13 @@ function fill({ name = '', mobile = '', email = '', message = '', consent = fals
   if (consent) fireEvent.click(screen.getByRole('checkbox'))
 }
 
-describe('Catalog contact form', () => {
+describe('Catalog message form', () => {
   beforeEach(() => {
     messagesApi.sendMessage.mockReset()
   })
 
   it('sends nothing and explains what is missing when the form is blank', () => {
-    render(<ContactForm />)
+    render(<MessageForm />)
     fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
 
     expect(screen.getByText('Enter your name.')).toBeTruthy()
@@ -33,7 +33,7 @@ describe('Catalog contact form', () => {
 
   it('sends a complete message, then thanks the visitor', async () => {
     messagesApi.sendMessage.mockResolvedValueOnce(undefined)
-    render(<ContactForm />)
+    render(<MessageForm />)
     fill({ name: 'Ana Reyes', mobile: '0917 123 4567', message: 'Do you have Oud Noir?', consent: true })
     fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
 
@@ -50,7 +50,7 @@ describe('Catalog contact form', () => {
 
   it('shows the reason when the message could not be sent', async () => {
     messagesApi.sendMessage.mockRejectedValueOnce(new Error('We could not send your message. Please try again.'))
-    render(<ContactForm />)
+    render(<MessageForm />)
     fill({ name: 'Ana Reyes', email: 'ana@example.com', message: 'Hello', consent: true })
     fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
 
